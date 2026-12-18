@@ -403,11 +403,11 @@ fun PeoplePicker(
     val q = query.trim()
     val ql = q.lowercase()
 
-    val items: List<Pair<Long, String>> = buildList {
+    val items: List<Pair<Long, String>> = buildList<Pair<Long, String>> {
         if (includeMe) add(ME to "You")
         data.persons
             .filter { it.id !in exclude }
-            .sortedWith(compareBy({ if (it.id in first) 0 else 1 }, { it.name.lowercase() }))
+            .sortedWith(compareBy<PersonEntity>({ if (it.id in first) 0 else 1 }, { it.name.lowercase() }))
             .forEach { add(it.id to it.name) }
     }.filter { it.second.lowercase().contains(ql) }
 
