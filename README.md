@@ -5,7 +5,8 @@ Kotlin + Jetpack Compose + Room. Offline, no account, no internet permission.
 ## Features in this version
 - People with credit / debit entries and a note (tap an entry to edit, delete with undo)
 - Dashboard totals, People tab and Trips tab, search-free and fast
-- Trips: add expenses (amount, note, who paid, who shares); per-expense people can be removed
+- Trips: add expenses (amount, note, who paid, who shares). "Who paid?" is asked in step 1 and can
+  be anyone, even someone who does not share the expense. Per-expense people can be removed
   (kept greyed out with a "Removed on" note) and added back; amount, note and payer are editable
 - Equal split in whole paise, left-over paise go to the payer
 - Trip totals flow into each person's total on the dashboard

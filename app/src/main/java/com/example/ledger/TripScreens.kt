@@ -270,12 +270,15 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
     var note by rememberSaveable { mutableStateOf("") }
     var payer by rememberSaveable { mutableStateOf(ME) }
     var sel by rememberSaveable { mutableStateOf(listOf(ME)) }
+    var sharedTouched by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
 
     val trip = data.trips.firstOrNull { it.id == tripId }
     val amount = parsePaise(amountText) ?: 0L
-    val inTrip = remember(data) { data.tripPeople(tripId).toSet() }
-    val effPayer = if (payer == ME || payer in sel) payer else ME
+    val tripPeople = remember(data) { data.tripPeople(tripId) }
+    val inTrip = remember(tripPeople) { tripPeople.toSet() }
+    // The payer does not have to share the expense (e.g. paid for others only).
+    val effPayer = payer
 
     BackHandler(enabled = step == 2) { step = 1 }
 
@@ -309,9 +312,18 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text("Who paid?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                PayerPicker(vm, data, payer, tripPeople) { payer = it }
                 if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Button(
-                    onClick = { if (amount > 0) { error = ""; step = 2 } else error = "Enter the amount first." },
+                    onClick = {
+                        if (amount > 0) {
+                            error = ""
+                            // First time on step 2: the person who paid usually shares too.
+                            if (!sharedTouched && payer != ME && payer !in sel) sel = sel + payer
+                            step = 2
+                        } else error = "Enter the amount first."
+                    },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) { Text("Next: who shares?", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
@@ -323,16 +335,11 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-                Text("Paid by", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (listOf(ME) + sel.filter { it != ME }).forEach { id ->
-                        FilterChip(
-                            selected = effPayer == id,
-                            onClick = { payer = id },
-                            label = { Text(data.nameOf(id)) }
-                        )
-                    }
+                    Text(
+                        "Paid by " + data.nameOf(effPayer) + " · change in step 1",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
                 Text(
                     "Shared between (one or many)",
@@ -349,6 +356,7 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                     hint = { id -> if (id in inTrip) "In this trip" else "" },
                     onToggle = { id ->
                         error = ""
+                        sharedTouched = true
                         sel = if (id in sel) sel - id else sel + id
                     }
                 )
@@ -378,6 +386,71 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) { Text("Add expense", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+// =====================================================================
+// Payer picker: quick chips plus "Someone else" for anyone in the book
+// =====================================================================
+
+@Composable
+fun PayerPicker(
+    vm: LedgerViewModel,
+    data: AppData,
+    payer: Long,
+    candidates: List<Long>,
+    enabled: Boolean = true,
+    onPick: (Long) -> Unit
+) {
+    var showSheet by remember { mutableStateOf(false) }
+    val ids = (listOf(ME) + candidates + payer).distinct()
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        ids.forEach { id ->
+            FilterChip(
+                selected = payer == id,
+                onClick = { if (enabled) onPick(id) },
+                label = { Text(data.nameOf(id)) }
+            )
+        }
+        if (enabled) {
+            AssistChip(
+                onClick = { showSheet = true },
+                label = { Text("Someone else") },
+                leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp)) }
+            )
+        }
+    }
+    if (showSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            Column(
+                Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("Who paid?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                PeoplePicker(
+                    vm = vm,
+                    data = data,
+                    includeMe = true,
+                    exclude = emptySet(),
+                    selected = listOf(payer),
+                    first = candidates.toSet(),
+                    hint = { "" },
+                    onToggle = { id ->
+                        onPick(id)
+                        showSheet = false
+                    }
+                )
             }
         }
     }
@@ -526,7 +599,7 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
 
     val amount = parsePaise(amountText) ?: 0L
     val active = shares.filter { it.active }.map { it.id }
-    val effPayer = if (payer == ME || payer in active) payer else ME
+    val effPayer = payer
     val split = splitShares(amount, effPayer, active)
 
     Scaffold(
@@ -565,15 +638,7 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                 modifier = Modifier.fillMaxWidth()
             )
             Text("Paid by", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (listOf(ME) + active.filter { it != ME }).forEach { id ->
-                    FilterChip(
-                        selected = effPayer == id,
-                        onClick = { if (!ro) payer = id },
-                        label = { Text(data.nameOf(id)) }
-                    )
-                }
-            }
+            PayerPicker(vm, data, effPayer, data.tripPeople(trip.id), enabled = !ro) { payer = it }
 
             Row(
                 Modifier.fillMaxWidth(),
@@ -645,7 +710,7 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                     Text("${money(base)} each × ${active.size} ${if (active.size > 1) "people" else "person"}", fontWeight = FontWeight.Medium)
                     if (rest > 0) {
                         Text(
-                            "${money(rest)} left over goes to the payer",
+                            "${money(rest)} left over goes to ${data.nameOf(if (effPayer in active) effPayer else active.first())}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
