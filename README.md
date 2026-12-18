@@ -12,7 +12,9 @@ Kotlin + Jetpack Compose + Room. Offline, no account, no internet permission.
 - Trip totals flow into each person's total on the dashboard
 - Archive: trips (read-only) and people with a zero balance (automatic)
 - Share a trip summary as a WhatsApp-ready text
-- Settings: 6 colour themes, System / Light / Dark, Hide amounts, your name for summaries
+- Settings: language (English by default, Gujarati, Hindi), 6 colour themes,
+  System / Light / Dark, Hide amounts, your name for summaries
+- All app text lives in `Strings.kt` (one set per language; a missing translation fails the build)
 
 ## Get the APK (no Android Studio needed)
 1. Create an empty GitHub repo and push this folder to it (branch `main`).

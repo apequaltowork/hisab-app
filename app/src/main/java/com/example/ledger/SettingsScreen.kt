@@ -23,12 +23,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun SettingsScreen(vm: LedgerViewModel, onBack: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val s = LocalStr.current
     val systemDark = isSystemInDarkTheme()
     val dark = resolveDark(settings.mode)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HisabTopBar("Settings", onBack) }
+        topBar = { HisabTopBar(s.settings, onBack) }
     ) { pad ->
         Column(
             Modifier
@@ -37,18 +38,22 @@ fun SettingsScreen(vm: LedgerViewModel, onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            SectionLabel("Appearance")
+            SectionLabel(s.language)
             SettingsCard {
-                Text("Mode", fontWeight = FontWeight.Medium)
-                SegTabs(listOf("System", "Light", "Dark"), settings.mode) { vm.setMode(it) }
+                SegTabs(LanguageNames, settings.lang) { vm.setLang(it) }
+            }
+
+            SectionLabel(s.appearance)
+            SettingsCard {
+                Text(s.mode, fontWeight = FontWeight.Medium)
+                SegTabs(s.modes, settings.mode) { vm.setMode(it) }
                 Text(
-                    if (settings.mode == 0) "Follows your phone. Right now: ${if (systemDark) "dark" else "light"}."
-                    else "Always ${if (settings.mode == 1) "light" else "dark"}, whatever the phone says.",
+                    if (settings.mode == 0) s.followsPhone(systemDark) else s.always(settings.mode == 2),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(6.dp))
-                Text("Color theme", fontWeight = FontWeight.Medium)
+                Text(s.colorTheme, fontWeight = FontWeight.Medium)
                 Palettes.withIndex().toList().chunked(2).forEach { rowItems ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         rowItems.forEach { (index, palette) ->
@@ -59,13 +64,13 @@ fun SettingsScreen(vm: LedgerViewModel, onBack: () -> Unit) {
                 }
             }
 
-            SectionLabel("Privacy")
+            SectionLabel(s.privacy)
             SettingsCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Hide amounts", fontWeight = FontWeight.Medium)
+                        Text(s.hideAmounts, fontWeight = FontWeight.Medium)
                         Text(
-                            "Show ₹••• instead of amounts on screen",
+                            s.hideAmountsDesc,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -74,12 +79,12 @@ fun SettingsScreen(vm: LedgerViewModel, onBack: () -> Unit) {
                 }
             }
 
-            SectionLabel("Sharing")
+            SectionLabel(s.sharing)
             SettingsCard {
                 OutlinedTextField(
                     value = settings.name,
                     onValueChange = { vm.setName(it) },
-                    label = { Text("Your name in shared trip summaries") },
+                    label = { Text(s.yourName) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -87,7 +92,7 @@ fun SettingsScreen(vm: LedgerViewModel, onBack: () -> Unit) {
             }
 
             Text(
-                "Hisab 1.0",
+                s.appName + " 1.0",
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 24.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

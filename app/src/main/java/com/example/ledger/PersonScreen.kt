@@ -32,6 +32,7 @@ fun PersonScreen(
     onTrip: (Long) -> Unit
 ) {
     val data by vm.data.collectAsStateWithLifecycle()
+    val s = LocalStr.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val person = data.person(personId)
@@ -51,7 +52,7 @@ fun PersonScreen(
             ExtendedFloatingActionButton(
                 onClick = onAddEntry,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Add entry") }
+                text = { Text(s.addEntry) }
             )
         }
     ) { pad ->
@@ -81,14 +82,14 @@ fun PersonScreen(
                         if (balance != 0L) {
                             Text(rs(balance), color = statusColor(balance), fontSize = 36.sp, fontWeight = FontWeight.Bold)
                             Text(
-                                "Entries and trips together",
+                                s.entriesAndTrips,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            FilledTonalButton(onClick = { vm.settle(personId, balance) }) { Text("Mark as settled") }
+                            FilledTonalButton(onClick = { vm.settle(personId, balance, s.settled) }) { Text(s.markSettled) }
                         } else {
                             Text(
-                                "Shown in Archive until a new entry is added",
+                                s.shownInArchive,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -96,8 +97,8 @@ fun PersonScreen(
                     }
                 }
             }
-            item { SectionLabel("Entries · tap to edit") }
-            if (entries.isEmpty()) item { EmptyText("No separate entries.") }
+            item { SectionLabel(s.entriesTapEdit) }
+            if (entries.isEmpty()) item { EmptyText(s.noSeparateEntries) }
             items(entries, key = { it.id }) { e ->
                 val tint = if (e.isCredit) LocalPal.current.pay else LocalPal.current.get
                 RowCard(onClick = { onEditEntry(e.id) }) {
@@ -107,12 +108,12 @@ fun PersonScreen(
                     ) { Text(if (e.isCredit) "+" else "−", color = tint, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                     Column(Modifier.weight(1f)) {
                         Text(
-                            (if (e.isCredit) "Credit " else "Debit ") + rs(e.amount),
+                            (if (e.isCredit) s.credit else s.debit) + " " + rs(e.amount),
                             fontWeight = FontWeight.SemiBold,
                             color = tint
                         )
                         Text(
-                            shortDate(e.createdAt) + if (e.note.isNotBlank()) " · " + e.note else "",
+                            dateText(e.createdAt) + if (e.note.isNotBlank()) " · " + e.note else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -120,23 +121,23 @@ fun PersonScreen(
                     IconButton(onClick = {
                         vm.deleteEntry(e)
                         scope.launch {
-                            val r = snackbar.showSnackbar("Entry deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                            val r = snackbar.showSnackbar(s.entryDeleted, actionLabel = s.undo, duration = SnackbarDuration.Short)
                             if (r == SnackbarResult.ActionPerformed) vm.restoreEntry(e)
                         }
                     }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete entry", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Default.Delete, contentDescription = s.deleteEntry, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             if (trips.isNotEmpty()) {
-                item { SectionLabel("From trips") }
+                item { SectionLabel(s.fromTrips) }
                 items(trips, key = { "t" + it.id }) { t ->
                     val pv = data.pair(t.id, personId)
                     RowCard(onClick = { onTrip(t.id) }) {
                         Avatar("✈", square = true)
                         Column(Modifier.weight(1f)) {
                             Text(
-                                t.name + if (t.archived) "  · archived" else "",
+                                t.name + if (t.archived) "  · " + s.archivedTag else "",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )

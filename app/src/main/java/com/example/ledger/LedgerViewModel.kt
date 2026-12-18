@@ -65,11 +65,11 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Adds one entry that brings the person's total back to zero. */
-    fun settle(personId: Long, balance: Long) {
+    fun settle(personId: Long, balance: Long, note: String) {
         if (balance == 0L) return
         viewModelScope.launch {
             dao.insertEntry(
-                EntryEntity(personId = personId, amount = abs(balance), isCredit = balance < 0, note = "Settled")
+                EntryEntity(personId = personId, amount = abs(balance), isCredit = balance < 0, note = note)
             )
         }
     }
@@ -131,4 +131,5 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     fun setMode(mode: Int) = store.update { it.copy(mode = mode) }
     fun setHide(hide: Boolean) = store.update { it.copy(hide = hide) }
     fun setName(name: String) = store.update { it.copy(name = name) }
+    fun setLang(lang: Int) = store.update { it.copy(lang = lang) }
 }

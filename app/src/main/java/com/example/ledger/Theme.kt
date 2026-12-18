@@ -102,7 +102,11 @@ fun HisabTheme(settings: Settings, content: @Composable () -> Unit) {
         pay = if (dark) Color(0xFFFF8A80) else Color(0xFFB91C1C),
         get = if (dark) Color(0xFF7DDB9A) else Color(0xFF15803D)
     )
-    CompositionLocalProvider(LocalPal provides pal, LocalHide provides settings.hide) {
+    CompositionLocalProvider(
+        LocalPal provides pal,
+        LocalHide provides settings.hide,
+        LocalStr provides strings(settings.lang)
+    ) {
         MaterialTheme(colorScheme = buildScheme(seeds, dark, pal.pay), content = content)
     }
 }

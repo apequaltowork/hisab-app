@@ -30,11 +30,20 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun rs(paise: Long): String = if (LocalHide.current) "₹•••" else money(paise)
 
+/** Display name in the chosen language ("You" for me). */
+@Composable
+fun AppData.name(id: Long): String =
+    if (id == ME) LocalStr.current.you else (person(id)?.name ?: LocalStr.current.unknown)
+
+/** Short date ("5 Mar") with month names in the chosen language. */
+@Composable
+fun dateText(time: Long): String = shortDate(time, LocalStr.current.tag)
+
 @Composable
 fun statusText(balance: Long): String = when {
-    balance > 0 -> "You need to pay " + rs(balance)
-    balance < 0 -> "You will get " + rs(balance)
-    else -> "Settled"
+    balance > 0 -> LocalStr.current.needToPay(rs(balance))
+    balance < 0 -> LocalStr.current.willGet(rs(balance))
+    else -> LocalStr.current.settled
 }
 
 @Composable
@@ -95,6 +104,7 @@ fun RowCard(
 @Composable
 fun SummaryHeader(pay: Long, get: Long) {
     val net = pay - get
+    val s = LocalStr.current
     val on = MaterialTheme.colorScheme.onPrimary
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -104,9 +114,9 @@ fun SummaryHeader(pay: Long, get: Long) {
         Column(Modifier.padding(20.dp)) {
             Text(
                 text = when {
-                    net > 0 -> "Overall, you owe"
-                    net < 0 -> "Overall, you are owed"
-                    else -> "All settled"
+                    net > 0 -> s.overallOwe
+                    net < 0 -> s.overallOwed
+                    else -> s.allSettled
                 },
                 color = on.copy(alpha = 0.85f),
                 style = MaterialTheme.typography.bodyMedium
@@ -114,8 +124,8 @@ fun SummaryHeader(pay: Long, get: Long) {
             Text(rs(net), color = on, fontSize = 38.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile("I need to pay", rs(pay), Modifier.weight(1f))
-                StatTile("I will get", rs(get), Modifier.weight(1f))
+                StatTile(s.iNeedToPay, rs(pay), Modifier.weight(1f))
+                StatTile(s.iWillGet, rs(get), Modifier.weight(1f))
             }
         }
     }
@@ -206,7 +216,7 @@ fun HisabTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScope
     TopAppBar(
         title = { Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = LocalStr.current.back) }
         },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)

@@ -42,34 +42,35 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun NewTripScreen(vm: LedgerViewModel, onBack: () -> Unit, onCreated: (Long) -> Unit) {
+    val s = LocalStr.current
     var name by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HisabTopBar("New trip", onBack) }
+        topBar = { HisabTopBar(s.newTrip, onBack) }
     ) { pad ->
         Column(Modifier.padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it; error = false },
-                label = { Text("Trip name") },
-                placeholder = { Text("Goa trip") },
+                label = { Text(s.tripName) },
+                placeholder = { Text(s.tripPlaceholder) },
                 singleLine = true,
                 isError = error,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
-                "You add people later, while adding each expense.",
+                s.addPeopleLater,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (error) Text("Give the trip a name.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (error) Text(s.giveTripName, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = { if (name.isBlank()) error = true else vm.createTrip(name, onCreated) },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().height(54.dp)
-            ) { Text("Create trip", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+            ) { Text(s.createTrip, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -89,6 +90,7 @@ fun TripScreen(
 ) {
     val data by vm.data.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val s = LocalStr.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
@@ -109,7 +111,7 @@ fun TripScreen(
 
     fun archiveNow() {
         vm.setArchived(tripId, true)
-        scope.launch { snackbar.showSnackbar("Trip archived. Balances still count in your totals.") }
+        scope.launch { snackbar.showSnackbar(s.tripArchivedMsg) }
     }
 
     Scaffold(
@@ -120,22 +122,22 @@ fun TripScreen(
                 IconButton(onClick = {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, data.summaryText(tripId, settings.name))
+                        putExtra(Intent.EXTRA_TEXT, data.summaryText(tripId, settings.name, s))
                     }
-                    ctx.startActivity(Intent.createChooser(send, "Share summary"))
-                }) { Icon(Icons.Default.Share, contentDescription = "Share summary") }
+                    ctx.startActivity(Intent.createChooser(send, s.shareSummary))
+                }) { Icon(Icons.Default.Share, contentDescription = s.shareSummary) }
                 if (ro) {
                     TextButton(onClick = {
                         vm.setArchived(tripId, false)
-                        scope.launch { snackbar.showSnackbar("Trip is active again") }
-                    }) { Text("Unarchive") }
+                        scope.launch { snackbar.showSnackbar(s.tripActiveAgain) }
+                    }) { Text(s.unarchive) }
                 } else {
                     TextButton(onClick = {
                         if (exps.isEmpty() || settled) archiveNow() else confirmArchive = true
-                    }) { Text("Archive") }
+                    }) { Text(s.archive) }
                 }
                 IconButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete trip")
+                    Icon(Icons.Default.Delete, contentDescription = s.deleteTrip)
                 }
             }
         },
@@ -144,7 +146,7 @@ fun TripScreen(
                 ExtendedFloatingActionButton(
                     onClick = onAddExpense,
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("Add expense") }
+                    text = { Text(s.addExpense) }
                 )
             }
         }
@@ -161,9 +163,9 @@ fun TripScreen(
             if (ro) {
                 item {
                     InfoCard {
-                        Text("Archived · read only", fontWeight = FontWeight.Medium)
+                        Text(s.archivedReadOnly, fontWeight = FontWeight.Medium)
                         Text(
-                            "Balances still count on the dashboard until they are settled.",
+                            s.balancesStillCount,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -178,35 +180,35 @@ fun TripScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Column(Modifier.padding(20.dp)) {
-                        Text("Total spent", color = on.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
+                        Text(s.totalSpent, color = on.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                         Text(rs(total), color = on, fontSize = 36.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            StatTile("Expenses", exps.size.toString(), Modifier.weight(1f))
+                            StatTile(s.expenses, exps.size.toString(), Modifier.weight(1f))
                             StatTile(
-                                if (settled) "Status" else if (b > 0) "You pay" else "You get",
-                                if (settled) "Settled" else rs(b),
+                                if (settled) s.status else if (b > 0) s.youPay else s.youGet,
+                                if (settled) s.settled else rs(b),
                                 Modifier.weight(1f)
                             )
                         }
                     }
                 }
             }
-            item { SectionLabel("Expenses · tap to open") }
-            if (exps.isEmpty()) item { EmptyText("No expenses yet. Tap “Add expense”.") }
+            item { SectionLabel(s.expensesTapOpen) }
+            if (exps.isEmpty()) item { EmptyText(s.noExpenses) }
             items(exps, key = { it.expense.id }) { ef ->
                 val removed = ef.shares.count { !it.active }
                 RowCard(onClick = { onExpense(ef.expense.id) }) {
                     Avatar("₹", size = 38.dp)
                     Column(Modifier.weight(1f)) {
                         Text(
-                            ef.expense.note.ifBlank { "Expense" },
+                            ef.expense.note.ifBlank { s.expense },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "Shared by ${ef.activeIds.size} · Paid by ${data.nameOf(ef.expense.payerId)}" +
-                                if (removed > 0) " · $removed removed" else "",
+                            s.sharedByPaidBy(ef.activeIds.size, data.name(ef.expense.payerId)) +
+                                if (removed > 0) s.removedCount(removed) else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -215,13 +217,13 @@ fun TripScreen(
                 }
             }
             if (people.isNotEmpty()) {
-                item { SectionLabel("People in this trip") }
+                item { SectionLabel(s.peopleInTrip) }
                 items(people, key = { "p$it" }) { id ->
                     val pv = data.pair(tripId, id)
                     RowCard(onClick = { onPerson(id) }) {
-                        Avatar(initial(data.nameOf(id)))
+                        Avatar(initial(data.name(id)))
                         Column(Modifier.weight(1f)) {
-                            Text(data.nameOf(id), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(data.name(id), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(statusText(pv), style = MaterialTheme.typography.bodySmall, color = statusColor(pv))
                         }
                     }
@@ -234,26 +236,23 @@ fun TripScreen(
         val n = people.count { data.balance(it) != 0L }
         AlertDialog(
             onDismissRequest = { confirmArchive = false },
-            title = { Text("Archive ${trip.name}?") },
+            title = { Text(s.archiveTitle(trip.name)) },
             text = {
-                Text(
-                    "$n ${if (n == 1) "person still has" else "people still have"} a balance. " +
-                        "Archiving does not remove it. Their totals stay on the dashboard."
-                )
+                Text(s.archiveBody(n))
             },
-            confirmButton = { TextButton(onClick = { confirmArchive = false; archiveNow() }) { Text("Archive") } },
-            dismissButton = { TextButton(onClick = { confirmArchive = false }) { Text("Cancel") } }
+            confirmButton = { TextButton(onClick = { confirmArchive = false; archiveNow() }) { Text(s.archive) } },
+            dismissButton = { TextButton(onClick = { confirmArchive = false }) { Text(s.cancel) } }
         )
     }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete ${trip.name}?") },
-            text = { Text("This deletes the trip and all its expenses. Balances from this trip will disappear.") },
+            title = { Text(s.deleteTripTitle(trip.name)) },
+            text = { Text(s.deleteTripBody) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; vm.deleteTrip(tripId, onBack) }) { Text("Delete") }
+                TextButton(onClick = { confirmDelete = false; vm.deleteTrip(tripId, onBack) }) { Text(s.delete) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(s.cancel) } }
         )
     }
 }
@@ -265,6 +264,7 @@ fun TripScreen(
 @Composable
 fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
     val data by vm.data.collectAsStateWithLifecycle()
+    val s = LocalStr.current
     var step by rememberSaveable { mutableStateOf(1) }
     var amountText by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
@@ -285,7 +285,7 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            HisabTopBar(if (step == 1) "Add expense" else "Who shares it?", onBack = { if (step == 2) step = 1 else onBack() })
+            HisabTopBar(if (step == 1) s.addExpense else s.whoShares, onBack = { if (step == 2) step = 1 else onBack() })
         }
     ) { pad ->
         Column(
@@ -297,22 +297,22 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                (trip?.name ?: "") + " · step $step of 2",
+                (trip?.name ?: "") + " · " + s.stepOf(step),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (step == 1) {
-                AmountField(amountText, { amountText = it; error = "" }, "Amount", big = true)
+                AmountField(amountText, { amountText = it; error = "" }, s.amount, big = true)
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("What for (note)") },
-                    placeholder = { Text("Hotel, fuel, dinner…") },
+                    label = { Text(s.whatFor) },
+                    placeholder = { Text(s.whatForPlaceholder) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Who paid?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(s.whoPaid, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PayerPicker(vm, data, payer, tripPeople) { payer = it }
                 if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Button(
@@ -322,27 +322,27 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                             // First time on step 2: the person who paid usually shares too.
                             if (!sharedTouched && payer != ME && payer !in sel) sel = sel + payer
                             step = 2
-                        } else error = "Enter the amount first."
+                        } else error = s.enterAmountFirst
                     },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(54.dp)
-                ) { Text("Next: who shares?", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                ) { Text(s.nextWhoShares, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             } else {
                 InfoCard {
                     Text(money(amount), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        note.ifBlank { "Expense" },
+                        note.ifBlank { s.expense },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Paid by " + data.nameOf(effPayer) + " · change in step 1",
+                        s.paidByChange(data.name(effPayer)),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium
                     )
                 }
                 Text(
-                    "Shared between (one or many)",
+                    s.sharedBetweenMany,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -353,7 +353,7 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                     exclude = emptySet(),
                     selected = sel,
                     first = inTrip,
-                    hint = { id -> if (id in inTrip) "In this trip" else "" },
+                    hint = { id -> if (id in inTrip) s.inThisTrip else "" },
                     onToggle = { id ->
                         error = ""
                         sharedTouched = true
@@ -366,10 +366,10 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                     val rest = amount - base * n
                     val receiver = if (effPayer in sel) effPayer else sel.first()
                     InfoCard {
-                        Text("${money(base)} each × $n ${if (n > 1) "people" else "person"}", fontWeight = FontWeight.Medium)
+                        Text(s.eachTimes(money(base), n), fontWeight = FontWeight.Medium)
                         if (rest > 0) {
                             Text(
-                                "${money(rest)} left over goes to ${data.nameOf(receiver)}",
+                                s.leftoverTo(money(rest), data.name(receiver)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -379,12 +379,12 @@ fun NewExpenseScreen(vm: LedgerViewModel, tripId: Long, onBack: () -> Unit) {
                 if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Button(
                     onClick = {
-                        if (sel.isEmpty()) error = "Pick at least one person."
+                        if (sel.isEmpty()) error = s.pickOne
                         else vm.addExpense(tripId, effPayer, amount, note, sel, onBack)
                     },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(54.dp)
-                ) { Text("Add expense", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                ) { Text(s.addExpense, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -404,6 +404,7 @@ fun PayerPicker(
     enabled: Boolean = true,
     onPick: (Long) -> Unit
 ) {
+    val s = LocalStr.current
     var showSheet by remember { mutableStateOf(false) }
     val ids = (listOf(ME) + candidates + payer).distinct()
     FlowRow(
@@ -414,13 +415,13 @@ fun PayerPicker(
             FilterChip(
                 selected = payer == id,
                 onClick = { if (enabled) onPick(id) },
-                label = { Text(data.nameOf(id)) }
+                label = { Text(data.name(id)) }
             )
         }
         if (enabled) {
             AssistChip(
                 onClick = { showSheet = true },
-                label = { Text("Someone else") },
+                label = { Text(s.someoneElse) },
                 leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp)) }
             )
         }
@@ -437,7 +438,7 @@ fun PayerPicker(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Who paid?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(s.whoPaid, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 PeoplePicker(
                     vm = vm,
                     data = data,
@@ -471,13 +472,14 @@ fun PeoplePicker(
     hint: (Long) -> String,
     onToggle: (Long) -> Unit
 ) {
+    val s = LocalStr.current
     var query by remember { mutableStateOf("") }
     var dup by remember { mutableStateOf<PersonEntity?>(null) }
     val q = query.trim()
     val ql = q.lowercase()
 
     val items: List<Pair<Long, String>> = buildList<Pair<Long, String>> {
-        if (includeMe) add(ME to "You")
+        if (includeMe) add(ME to s.you)
         data.persons
             .filter { it.id !in exclude }
             .sortedWith(compareBy<PersonEntity>({ if (it.id in first) 0 else 1 }, { it.name.lowercase() }))
@@ -495,7 +497,7 @@ fun PeoplePicker(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Search or type a new name") },
+            placeholder = { Text(s.searchOrType) },
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth()
@@ -509,31 +511,31 @@ fun PeoplePicker(
                 if (sim != null) dup = sim else createNew()
             }) {
                 Avatar("+")
-                Text("Create “$q”", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(s.createName(q), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             }
         }
         if (items.isEmpty() && ql.isEmpty()) {
-            Text("No people yet. Type a name to add one.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(s.noPeopleYet, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 
     dup?.let { sim ->
         AlertDialog(
             onDismissRequest = { dup = null },
-            title = { Text("Did you mean “${sim.name}”?") },
-            text = { Text("A person with a similar name is already in your book.") },
+            title = { Text(s.didYouMean(sim.name)) },
+            text = { Text(s.similarExists) },
             confirmButton = {
                 if (sim.id in exclude) {
-                    TextButton(onClick = { dup = null }) { Text("OK, already added") }
+                    TextButton(onClick = { dup = null }) { Text(s.okAlreadyAdded) }
                 } else {
                     TextButton(onClick = {
                         dup = null
                         query = ""
                         if (sim.id !in selected) onToggle(sim.id)
-                    }) { Text("Use ${sim.name}") }
+                    }) { Text(s.useName(sim.name)) }
                 }
             },
-            dismissButton = { TextButton(onClick = { dup = null; createNew() }) { Text("Create new") } }
+            dismissButton = { TextButton(onClick = { dup = null; createNew() }) { Text(s.createNew) } }
         )
     }
 }
@@ -542,7 +544,7 @@ fun PeoplePicker(
 fun PickRow(name: String, hint: String, selected: Boolean, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     RowCard(onClick = onClick) {
-        Avatar(if (name == "You") "Y" else initial(name))
+        Avatar(initial(name))
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (hint.isNotEmpty()) {
@@ -584,6 +586,7 @@ fun ExpenseScreen(vm: LedgerViewModel, tripId: Long, expenseId: Long, onBack: ()
 
 @Composable
 private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, trip: TripEntity, onBack: () -> Unit) {
+    val s = LocalStr.current
     val ro = trip.archived
     var amountText by remember { mutableStateOf(plain(ef.expense.amount)) }
     var note by remember { mutableStateOf(ef.expense.note) }
@@ -605,10 +608,10 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            HisabTopBar("Expense", onBack) {
+            HisabTopBar(s.expense, onBack) {
                 if (!ro) {
                     IconButton(onClick = { confirmDelete = true }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete expense")
+                        Icon(Icons.Default.Delete, contentDescription = s.deleteExpense)
                     }
                 }
             }
@@ -623,21 +626,21 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                trip.name + if (ro) " · archived, read only" else "",
+                trip.name + if (ro) " · " + s.archivedReadOnlyShort else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            AmountField(amountText, { amountText = it; error = "" }, "Amount", big = true, readOnly = ro)
+            AmountField(amountText, { amountText = it; error = "" }, s.amount, big = true, readOnly = ro)
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("What for (note)") },
+                label = { Text(s.whatFor) },
                 singleLine = true,
                 readOnly = ro,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             )
-            Text("Paid by", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(s.paidBy, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PayerPicker(vm, data, effPayer, data.tripPeople(trip.id), enabled = !ro) { payer = it }
 
             Row(
@@ -646,21 +649,21 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Shared between · ${active.size}",
+                    s.sharedBetweenN(active.size),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!ro) TextButton(onClick = { showPick = true }) { Text("Add person") }
+                if (!ro) TextButton(onClick = { showPick = true }) { Text(s.addPerson) }
             }
 
-            shares.forEachIndexed { index, s ->
-                if (s.active) {
+            shares.forEachIndexed { index, sh ->
+                if (sh.active) {
                     RowCard {
-                        Avatar(if (s.id == ME) "Y" else initial(data.nameOf(s.id)))
+                        Avatar(initial(data.name(sh.id)))
                         Column(Modifier.weight(1f)) {
-                            Text(data.nameOf(s.id), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(data.name(sh.id), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "Share " + money(split[s.id] ?: 0L),
+                                s.shareOf(money(split[sh.id] ?: 0L)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -668,27 +671,27 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                         if (!ro) {
                             IconButton(onClick = {
                                 if (active.size <= 1) {
-                                    error = "At least one person must share this expense."
+                                    error = s.atLeastOneShare
                                 } else {
                                     error = ""
-                                    if (s.isNew) shares.removeAt(index)
-                                    else shares[index] = s.copy(active = false, removedAt = System.currentTimeMillis())
+                                    if (sh.isNew) shares.removeAt(index)
+                                    else shares[index] = sh.copy(active = false, removedAt = System.currentTimeMillis())
                                 }
-                            }) { Icon(Icons.Default.Close, contentDescription = "Remove from split") }
+                            }) { Icon(Icons.Default.Close, contentDescription = s.removeFromSplit) }
                         }
                     }
                 } else {
                     RowCard(modifier = Modifier.alpha(0.6f)) {
-                        Avatar(initial(data.nameOf(s.id)))
+                        Avatar(initial(data.name(sh.id)))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                data.nameOf(s.id),
+                                data.name(sh.id),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 textDecoration = TextDecoration.LineThrough
                             )
                             Text(
-                                "Removed ${shortDate(s.removedAt)} · not in this split",
+                                s.removedOn(dateText(sh.removedAt)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -696,8 +699,8 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                         if (!ro) {
                             TextButton(onClick = {
                                 error = ""
-                                shares[index] = s.copy(active = true, removedAt = 0L)
-                            }) { Text("Add back") }
+                                shares[index] = sh.copy(active = true, removedAt = 0L)
+                            }) { Text(s.addBack) }
                         }
                     }
                 }
@@ -707,10 +710,10 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                 val base = amount / active.size
                 val rest = amount - base * active.size
                 InfoCard {
-                    Text("${money(base)} each × ${active.size} ${if (active.size > 1) "people" else "person"}", fontWeight = FontWeight.Medium)
+                    Text(s.eachTimes(money(base), active.size), fontWeight = FontWeight.Medium)
                     if (rest > 0) {
                         Text(
-                            "${money(rest)} left over goes to ${data.nameOf(if (effPayer in active) effPayer else active.first())}",
+                            s.leftoverTo(money(rest), data.name(if (effPayer in active) effPayer else active.first())),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -722,7 +725,7 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                 Button(
                     onClick = {
                         if (amount <= 0) {
-                            error = "Enter the amount."
+                            error = s.enterAmount
                         } else {
                             vm.saveExpense(
                                 ef.expense.copy(amount = amount, note = note.trim(), payerId = effPayer),
@@ -733,7 +736,7 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                     },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(54.dp)
-                ) { Text("Save changes", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                ) { Text(s.saveChanges, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -752,9 +755,9 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Add people", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(s.addPeople, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Choose one or more people to share this expense.",
+                    s.choosePeople,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -765,7 +768,7 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                     exclude = active.filter { it != ME }.toSet(),
                     selected = pickSel,
                     first = emptySet(),
-                    hint = { id -> if (shares.any { it.id == id && !it.active }) "Removed earlier" else "" },
+                    hint = { id -> if (shares.any { it.id == id && !it.active }) s.removedEarlier else "" },
                     onToggle = { id -> pickSel = if (id in pickSel) pickSel - id else pickSel + id }
                 )
                 Button(
@@ -782,7 +785,7 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text(
-                        if (pickSel.isEmpty()) "Add" else "Add ${pickSel.size} ${if (pickSel.size > 1) "people" else "person"}"
+                        s.addCount(pickSel.size)
                     )
                 }
             }
@@ -792,12 +795,12 @@ private fun ExpenseEditor(vm: LedgerViewModel, data: AppData, ef: ExpenseFull, t
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this expense?") },
-            text = { Text("Balances in your People tab will update.") },
+            title = { Text(s.deleteExpenseTitle) },
+            text = { Text(s.deleteExpenseBody) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; vm.deleteExpense(ef.expense.id, onBack) }) { Text("Delete") }
+                TextButton(onClick = { confirmDelete = false; vm.deleteExpense(ef.expense.id, onBack) }) { Text(s.delete) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(s.cancel) } }
         )
     }
 }

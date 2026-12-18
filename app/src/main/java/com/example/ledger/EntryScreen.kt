@@ -18,12 +18,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun EntryScreen(vm: LedgerViewModel, presetPersonId: Long, entryId: Long, onBack: () -> Unit) {
     val data by vm.data.collectAsStateWithLifecycle()
+    val s = LocalStr.current
     val editing = entryId >= 0
     val entry = if (editing) data.entries.firstOrNull { it.id == entryId } else null
 
     var name by remember {
         mutableStateOf(
-            if (entry != null) data.nameOf(entry.personId) else (data.person(presetPersonId)?.name ?: "")
+            if (entry != null) (data.person(entry.personId)?.name ?: "") else (data.person(presetPersonId)?.name ?: "")
         )
     }
     var amount by remember { mutableStateOf(entry?.let { plain(it.amount) } ?: "") }
@@ -49,7 +50,7 @@ fun EntryScreen(vm: LedgerViewModel, presetPersonId: Long, entryId: Long, onBack
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HisabTopBar(if (editing) "Edit entry" else "Add entry", onBack) }
+        topBar = { HisabTopBar(if (editing) s.editEntry else s.addEntry, onBack) }
     ) { pad ->
         Column(
             Modifier
@@ -62,7 +63,7 @@ fun EntryScreen(vm: LedgerViewModel, presetPersonId: Long, entryId: Long, onBack
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it; error = "" },
-                label = { Text("Person name") },
+                label = { Text(s.personName) },
                 singleLine = true,
                 readOnly = editing,
                 shape = RoundedCornerShape(16.dp),
@@ -73,22 +74,22 @@ fun EntryScreen(vm: LedgerViewModel, presetPersonId: Long, entryId: Long, onBack
                     suggestions.forEach { p -> AssistChip(onClick = { name = p.name }, label = { Text(p.name) }) }
                 }
             }
-            AmountField(amount, { amount = it; error = "" }, "Amount")
-            Text("Type", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AmountField(amount, { amount = it; error = "" }, s.amount)
+            Text(s.type, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TypeCard("Credit  +", "I owe more", isCredit, pal.pay, Modifier.weight(1f)) { isCredit = true }
-                TypeCard("Debit  −", "I owe less / they owe me", !isCredit, pal.get, Modifier.weight(1f)) { isCredit = false }
+                TypeCard(s.credit + "  +", s.creditCaption, isCredit, pal.pay, Modifier.weight(1f)) { isCredit = true }
+                TypeCard(s.debit + "  −", s.debitCaption, !isCredit, pal.get, Modifier.weight(1f)) { isCredit = false }
             }
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("Note (what was this for?)") },
+                label = { Text(s.noteWhat) },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             )
             if (canSave) {
                 InfoCard {
-                    Text("After saving", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(s.afterSaving, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         "$cleanName: ${statusText(after)}",
                         fontWeight = FontWeight.SemiBold,
@@ -100,7 +101,7 @@ fun EntryScreen(vm: LedgerViewModel, presetPersonId: Long, entryId: Long, onBack
             Button(
                 onClick = {
                     if (!canSave || amt == null) {
-                        error = "Enter a name and an amount."
+                        error = s.enterNameAmount
                     } else if (entry != null) {
                         vm.updateEntry(entry.copy(amount = amt, isCredit = isCredit, note = note.trim()))
                         onBack()
@@ -113,7 +114,7 @@ fun EntryScreen(vm: LedgerViewModel, presetPersonId: Long, entryId: Long, onBack
                 },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().height(54.dp)
-            ) { Text(if (editing) "Update" else "Save", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+            ) { Text(if (editing) s.update else s.save, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -121,19 +122,19 @@ fun EntryScreen(vm: LedgerViewModel, presetPersonId: Long, entryId: Long, onBack
     dup?.let { sim ->
         AlertDialog(
             onDismissRequest = { dup = null },
-            title = { Text("Did you mean “${sim.name}”?") },
-            text = { Text("A person with a similar name is already in your book.") },
+            title = { Text(s.didYouMean(sim.name)) },
+            text = { Text(s.similarExists) },
             confirmButton = {
                 TextButton(onClick = {
                     dup = null
                     vm.addEntry(sim.name, amt ?: 0L, isCredit, note, onBack)
-                }) { Text("Use ${sim.name}") }
+                }) { Text(s.useName(sim.name)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     dup = null
                     vm.addEntry(cleanName, amt ?: 0L, isCredit, note, onBack)
-                }) { Text("Create new") }
+                }) { Text(s.createNew) }
             }
         )
     }

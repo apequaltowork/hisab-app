@@ -40,7 +40,8 @@ fun plain(paise: Long): String {
     return if (frac == 0L) "$whole" else String.format(Locale.US, "%d.%02d", whole, frac).trimEnd('0')
 }
 
-fun shortDate(time: Long): String = SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(time))
+fun shortDate(time: Long, tag: String = "en-IN"): String =
+    SimpleDateFormat("d MMM", Locale.forLanguageTag(tag)).format(Date(time))
 
 fun initial(name: String): String = name.trim().take(1).uppercase()
 
@@ -170,7 +171,7 @@ data class AppData(
     }
 
     /** Plain text for WhatsApp. */
-    fun summaryText(tripId: Long, myName: String): String {
+    fun summaryText(tripId: Long, myName: String, s: Str): String {
         val trip = trips.firstOrNull { it.id == tripId } ?: return ""
         val exps = tripExpenses(tripId)
         val total = exps.sumOf { it.expense.amount }
@@ -180,16 +181,16 @@ data class AppData(
             .joinToString(", ") { nm(it) + " " + money(paidBy(tripId, it)) }
         val sb = StringBuilder()
         sb.append("*").append(trip.name).append("* ✈️\n")
-        sb.append("Total ").append(money(total)).append(" · ").append(exps.size).append(" expenses\n\n")
-        sb.append("Paid: ").append(if (paid.isEmpty()) "nothing yet" else paid).append("\n\n")
+        sb.append(s.sumTotal(money(total), exps.size)).append("\n\n")
+        sb.append(s.sumPaid).append(if (paid.isEmpty()) s.sumNothingYet else paid).append("\n\n")
         val tr = transfers(tripId)
         if (tr.isEmpty()) {
-            sb.append("All settled ✅")
+            sb.append(s.sumAllSettled)
         } else {
-            sb.append("To settle:\n")
+            sb.append(s.sumToSettle).append("\n")
             tr.forEach { sb.append("• ").append(nm(it.from)).append(" → ").append(nm(it.to)).append(" ").append(money(it.amount)).append("\n") }
         }
-        sb.append("\n— sent from Hisab")
+        sb.append("\n").append(s.sumSentFrom)
         return sb.toString()
     }
 }

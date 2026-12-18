@@ -4,12 +4,13 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** theme = index into Palettes, mode: 0 = system, 1 = light, 2 = dark */
+/** theme = index into Palettes, mode: 0 = system, 1 = light, 2 = dark, lang: 0 = English, 1 = Gujarati, 2 = Hindi */
 data class Settings(
     val theme: Int = 1,
     val mode: Int = 0,
     val hide: Boolean = false,
-    val name: String = "Me"
+    val name: String = "Me",
+    val lang: Int = 0
 )
 
 class SettingsStore(context: Context) {
@@ -20,7 +21,8 @@ class SettingsStore(context: Context) {
             theme = prefs.getInt("theme", 1),
             mode = prefs.getInt("mode", 0),
             hide = prefs.getBoolean("hide", false),
-            name = prefs.getString("name", "Me") ?: "Me"
+            name = prefs.getString("name", "Me") ?: "Me",
+            lang = prefs.getInt("lang", 0)
         )
     )
     val state: StateFlow<Settings> = _state
@@ -33,6 +35,7 @@ class SettingsStore(context: Context) {
             .putInt("mode", n.mode)
             .putBoolean("hide", n.hide)
             .putString("name", n.name)
+            .putInt("lang", n.lang)
             .apply()
     }
 }

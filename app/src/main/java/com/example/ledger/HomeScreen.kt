@@ -29,6 +29,7 @@ fun HomeScreen(
     onSettings: () -> Unit
 ) {
     val data by vm.data.collectAsStateWithLifecycle()
+    val s = LocalStr.current
     var tab by rememberSaveable { mutableStateOf(0) }
     var showArchPeople by rememberSaveable { mutableStateOf(false) }
     var showArchTrips by rememberSaveable { mutableStateOf(false) }
@@ -50,7 +51,7 @@ fun HomeScreen(
             ExtendedFloatingActionButton(
                 onClick = { if (tab == 0) onAddEntry() else onNewTrip() },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text(if (tab == 0) "Add entry" else "New trip") }
+                text = { Text(if (tab == 0) s.addEntry else s.newTrip) }
             )
         }
     ) { pad ->
@@ -71,37 +72,37 @@ fun HomeScreen(
                 ) {
                     Column {
                         Text(
-                            "Hisab",
+                            s.appName,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            "Your credit & debit book",
+                            s.tagline,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     IconButton(onClick = onSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                        Icon(Icons.Default.Settings, contentDescription = s.settings)
                     }
                 }
             }
             item { SummaryHeader(pay, get) }
-            item { SegTabs(listOf("People", "Trips"), tab) { tab = it } }
+            item { SegTabs(listOf(s.people, s.trips), tab) { tab = it } }
 
             if (tab == 0) {
                 if (rows.isEmpty()) {
-                    item { EmptyText("No entries yet. Tap “Add entry”.") }
+                    item { EmptyText(s.noEntries) }
                 } else if (active.isEmpty()) {
-                    item { EmptyText("Everyone is settled.") }
+                    item { EmptyText(s.everyoneSettled) }
                 }
                 items(active, key = { it.first.id }) { (p, b) ->
                     PersonRow(p.name, b, dim = false) { onPerson(p.id) }
                 }
                 if (archived.isNotEmpty()) {
                     item {
-                        SectionToggle("Archive · ${archived.size} settled", showArchPeople) {
+                        SectionToggle(s.archiveSettled(archived.size), showArchPeople) {
                             showArchPeople = !showArchPeople
                         }
                     }
@@ -113,14 +114,14 @@ fun HomeScreen(
                 }
             } else {
                 if (trips.isEmpty()) {
-                    item { EmptyText("No trips yet. Tap “New trip”.") }
+                    item { EmptyText(s.noTrips) }
                 } else if (activeTrips.isEmpty()) {
-                    item { EmptyText("No active trips.") }
+                    item { EmptyText(s.noActiveTrips) }
                 }
                 items(activeTrips, key = { it.id }) { t -> TripRow(data, t, dim = false) { onTrip(t.id) } }
                 if (archivedTrips.isNotEmpty()) {
                     item {
-                        SectionToggle("Archived trips · ${archivedTrips.size}", showArchTrips) {
+                        SectionToggle(s.archivedTrips(archivedTrips.size), showArchTrips) {
                             showArchTrips = !showArchTrips
                         }
                     }
@@ -150,7 +151,7 @@ fun PersonRow(name: String, balance: Long, dim: Boolean, onClick: () -> Unit) {
             Text(statusText(balance), style = MaterialTheme.typography.bodySmall, color = statusColor(balance))
         }
         if (dim) {
-            Text("No balance", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(LocalStr.current.noBalance, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             Text(
                 rs(balance),
@@ -164,6 +165,7 @@ fun PersonRow(name: String, balance: Long, dim: Boolean, onClick: () -> Unit) {
 
 @Composable
 fun TripRow(data: AppData, trip: TripEntity, dim: Boolean, onClick: () -> Unit) {
+    val s = LocalStr.current
     val exps = data.tripExpenses(trip.id)
     val total = exps.sumOf { it.expense.amount }
     val settled = exps.isNotEmpty() && data.tripSettled(trip.id)
@@ -179,18 +181,18 @@ fun TripRow(data: AppData, trip: TripEntity, dim: Boolean, onClick: () -> Unit) 
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                "${exps.size} expense${if (exps.size == 1) "" else "s"} · ${rs(total)}",
+                "${s.expenseCount(exps.size)} · ${rs(total)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (settled) {
-            Text("Settled", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(s.settled, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             Column(horizontalAlignment = Alignment.End) {
                 Text(rs(b), fontWeight = FontWeight.Bold, color = statusColor(b))
                 Text(
-                    if (b > 0) "you pay" else if (b < 0) "you get" else "settled",
+                    if (b > 0) s.youPayShort else if (b < 0) s.youGetShort else s.settled,
                     style = MaterialTheme.typography.bodySmall,
                     color = statusColor(b)
                 )
