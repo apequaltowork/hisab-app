@@ -1,4 +1,4 @@
-# Hisab – credit / debit book (Android)
+# Nano Hisab
 
 Kotlin + Jetpack Compose + Room. Offline, no account, no internet permission.
 

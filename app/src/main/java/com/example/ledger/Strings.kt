@@ -12,6 +12,8 @@ interface Str {
 
     // general
     val appName: String
+    val brandFirst: String
+    val brandSecond: String
     val tagline: String
     val settings: String
     val back: String
@@ -183,7 +185,9 @@ val LocalStr = staticCompositionLocalOf<Str> { En }
 object En : Str {
     override val tag = "en-IN"
 
-    override val appName = "Hisab"
+    override val appName = "Nano Hisab"
+    override val brandFirst = "nano"
+    override val brandSecond = "hisab"
     override val tagline = "Your credit & debit book"
     override val settings = "Settings"
     override val back = "Back"
@@ -330,7 +334,7 @@ object En : Str {
     override val sumNothingYet = "nothing yet"
     override val sumAllSettled = "All settled ✅"
     override val sumToSettle = "To settle:"
-    override val sumSentFrom = "— sent from Hisab"
+    override val sumSentFrom = "— sent from Nano Hisab"
 }
 
 // =====================================================================
@@ -340,7 +344,9 @@ object En : Str {
 object Gu : Str {
     override val tag = "gu-IN"
 
-    override val appName = "હિસાબ"
+    override val appName = "નેનો હિસાબ"
+    override val brandFirst = "નેનો"
+    override val brandSecond = "હિસાબ"
     override val tagline = "તમારી લેણ-દેણની ચોપડી"
     override val settings = "સેટિંગ્સ"
     override val back = "પાછા"
@@ -486,7 +492,7 @@ object Gu : Str {
     override val sumNothingYet = "હજી કંઈ નહીં"
     override val sumAllSettled = "બધું ચૂકતે ✅"
     override val sumToSettle = "ચૂકતે કરવા:"
-    override val sumSentFrom = "— હિસાબ એપમાંથી"
+    override val sumSentFrom = "— નેનો હિસાબ એપમાંથી"
 }
 
 // =====================================================================
@@ -496,7 +502,9 @@ object Gu : Str {
 object Hi : Str {
     override val tag = "hi-IN"
 
-    override val appName = "हिसाब"
+    override val appName = "नैनो हिसाब"
+    override val brandFirst = "नैनो"
+    override val brandSecond = "हिसाब"
     override val tagline = "आपकी लेन-देन की बही"
     override val settings = "सेटिंग्स"
     override val back = "वापस"
@@ -642,5 +650,5 @@ object Hi : Str {
     override val sumNothingYet = "अभी कुछ नहीं"
     override val sumAllSettled = "सब चुकता ✅"
     override val sumToSettle = "चुकता करने के लिए:"
-    override val sumSentFrom = "— हिसाब ऐप से"
+    override val sumSentFrom = "— नैनो हिसाब ऐप से"
 }
