@@ -80,7 +80,7 @@ fun PersonScreen(
                         Spacer(Modifier.height(6.dp))
                         Text(statusText(balance), color = statusColor(balance), style = MaterialTheme.typography.titleMedium)
                         if (balance != 0L) {
-                            Text(rs(balance), color = statusColor(balance), fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                            Text(rs(animatedPaise(balance, "person-$personId")), color = statusColor(balance), fontSize = 36.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 s.entriesAndTrips,
                                 style = MaterialTheme.typography.bodySmall,
@@ -101,7 +101,7 @@ fun PersonScreen(
             if (entries.isEmpty()) item { EmptyText(s.noSeparateEntries) }
             items(entries, key = { it.id }) { e ->
                 val tint = if (e.isCredit) LocalPal.current.pay else LocalPal.current.get
-                RowCard(onClick = { onEditEntry(e.id) }) {
+                RowCard(modifier = itemMotion(), onClick = { onEditEntry(e.id) }) {
                     Box(
                         Modifier.size(36.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
@@ -133,7 +133,7 @@ fun PersonScreen(
                 item { SectionLabel(s.fromTrips) }
                 items(trips, key = { "t" + it.id }) { t ->
                     val pv = data.pair(t.id, personId)
-                    RowCard(onClick = { onTrip(t.id) }) {
+                    RowCard(modifier = itemMotion(), onClick = { onTrip(t.id) }) {
                         Avatar("✈", square = true)
                         Column(Modifier.weight(1f)) {
                             Text(

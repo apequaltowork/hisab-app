@@ -55,6 +55,9 @@ class Pal(val pay: Color, val get: Color)
 val LocalPal = staticCompositionLocalOf { Pal(Color(0xFFB91C1C), Color(0xFF15803D)) }
 val LocalHide = staticCompositionLocalOf { false }
 
+/** True when the phone's animations are switched off (Developer options / "Remove animations"). */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
 /** Logo orange: bright on dark backgrounds, deeper on light ones so it stays readable. */
 val BrandOrange = Color(0xFFF5A524)
 val BrandOrangeDeep = Color(0xFFD9820B)

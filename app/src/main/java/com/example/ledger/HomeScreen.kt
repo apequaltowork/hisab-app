@@ -115,8 +115,8 @@ fun HomeScreen(
                 } else if (active.isEmpty()) {
                     item { EmptyText(s.everyoneSettled) }
                 }
-                items(active, key = { it.first.id }) { (p, b) ->
-                    PersonRow(p.name, b, dim = false) { onPerson(p.id) }
+                items(active, key = { "p" + it.first.id }) { (p, b) ->
+                    PersonRow(p.name, b, dim = false, modifier = itemMotion()) { onPerson(p.id) }
                 }
                 if (archived.isNotEmpty()) {
                     item {
@@ -125,8 +125,8 @@ fun HomeScreen(
                         }
                     }
                     if (showArchPeople) {
-                        items(archived, key = { "a" + it.first.id }) { (p, b) ->
-                            PersonRow(p.name, b, dim = true) { onPerson(p.id) }
+                        items(archived, key = { "ap" + it.first.id }) { (p, b) ->
+                            PersonRow(p.name, b, dim = true, modifier = itemMotion()) { onPerson(p.id) }
                         }
                     }
                 }
@@ -136,7 +136,7 @@ fun HomeScreen(
                 } else if (activeTrips.isEmpty()) {
                     item { EmptyText(s.noActiveTrips) }
                 }
-                items(activeTrips, key = { it.id }) { t -> TripRow(data, t, dim = false) { onTrip(t.id) } }
+                items(activeTrips, key = { "t" + it.id }) { t -> TripRow(data, t, dim = false, modifier = itemMotion()) { onTrip(t.id) } }
                 if (archivedTrips.isNotEmpty()) {
                     item {
                         SectionToggle(s.archivedTrips(archivedTrips.size), showArchTrips) {
@@ -144,8 +144,8 @@ fun HomeScreen(
                         }
                     }
                     if (showArchTrips) {
-                        items(archivedTrips, key = { "t" + it.id }) { t ->
-                            TripRow(data, t, dim = true) { onTrip(t.id) }
+                        items(archivedTrips, key = { "at" + it.id }) { t ->
+                            TripRow(data, t, dim = true, modifier = itemMotion()) { onTrip(t.id) }
                         }
                     }
                 }
@@ -155,8 +155,8 @@ fun HomeScreen(
 }
 
 @Composable
-fun PersonRow(name: String, balance: Long, dim: Boolean, onClick: () -> Unit) {
-    RowCard(modifier = Modifier.alpha(if (dim) 0.75f else 1f), onClick = onClick) {
+fun PersonRow(name: String, balance: Long, dim: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    RowCard(modifier = modifier.alpha(if (dim) 0.75f else 1f), onClick = onClick) {
         Avatar(initial(name))
         Column(Modifier.weight(1f)) {
             Text(
@@ -182,13 +182,13 @@ fun PersonRow(name: String, balance: Long, dim: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun TripRow(data: AppData, trip: TripEntity, dim: Boolean, onClick: () -> Unit) {
+fun TripRow(data: AppData, trip: TripEntity, dim: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = LocalStr.current
     val exps = data.tripExpenses(trip.id)
     val total = exps.sumOf { it.expense.amount }
     val settled = exps.isNotEmpty() && data.tripSettled(trip.id)
     val b = data.tripBalance(trip.id)
-    RowCard(modifier = Modifier.alpha(if (dim) 0.75f else 1f), onClick = onClick) {
+    RowCard(modifier = modifier.alpha(if (dim) 0.75f else 1f), onClick = onClick) {
         Avatar("✈", square = true)
         Column(Modifier.weight(1f)) {
             Text(

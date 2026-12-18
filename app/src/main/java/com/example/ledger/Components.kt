@@ -2,7 +2,13 @@
 
 package com.example.ledger
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,6 +21,12 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToLong
 
 /** Money text that respects the "Hide amounts" setting. */
 @Composable
@@ -34,6 +47,32 @@ fun rs(paise: Long): String = if (LocalHide.current) "₹•••" else money(p
 @Composable
 fun AppData.name(id: Long): String =
     if (id == ME) LocalStr.current.you else (person(id)?.name ?: LocalStr.current.unknown)
+
+/**
+ * A money value that rolls from the last value shown to [target] instead of jumping.
+ * [key] remembers the last value across screens, so a total changed on another
+ * screen still counts up when you come back. Exact value once it settles.
+ */
+@Composable
+fun animatedPaise(target: Long, key: String): Long {
+    val reduce = LocalReduceMotion.current
+    var last by rememberSaveable(key) { mutableStateOf(target) }
+    val anim = remember(key) { Animatable(last.toFloat()) }
+    LaunchedEffect(target) {
+        if (reduce || last == target) {
+            anim.snapTo(target.toFloat())
+        } else {
+            anim.animateTo(target.toFloat(), tween(650, easing = FastOutSlowInEasing))
+        }
+        last = target
+    }
+    return if (anim.isRunning || anim.value != target.toFloat()) anim.value.roundToLong() else target
+}
+
+/** Rows fade in and out and slide into place when the list changes. */
+@Composable
+fun LazyItemScope.itemMotion(): Modifier =
+    if (LocalReduceMotion.current) Modifier else Modifier.animateItem()
 
 /** Short date ("5 Mar") with month names in the chosen language. */
 @Composable
@@ -121,11 +160,11 @@ fun SummaryHeader(pay: Long, get: Long) {
                 color = on.copy(alpha = 0.85f),
                 style = MaterialTheme.typography.bodyMedium
             )
-            Text(rs(net), color = on, fontSize = 38.sp, fontWeight = FontWeight.Bold)
+            Text(rs(animatedPaise(net, "home-net")), color = on, fontSize = 38.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(s.iNeedToPay, rs(pay), Modifier.weight(1f))
-                StatTile(s.iWillGet, rs(get), Modifier.weight(1f))
+                StatTile(s.iNeedToPay, rs(animatedPaise(pay, "home-pay")), Modifier.weight(1f))
+                StatTile(s.iWillGet, rs(animatedPaise(get, "home-get")), Modifier.weight(1f))
             }
         }
     }
@@ -147,29 +186,46 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun SegTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(
+    val reduce = LocalReduceMotion.current
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(4.dp)
     ) {
-        options.forEachIndexed { i, label ->
-            val on = i == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
-                    .clickable { onSelect(i) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    label,
-                    fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
-                    color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        // The white highlight glides to the selected option.
+        val w = maxWidth / options.size
+        val x by animateDpAsState(
+            targetValue = w * selected,
+            animationSpec = if (reduce) snap<androidx.compose.ui.unit.Dp>() else tween<androidx.compose.ui.unit.Dp>(260, easing = FastOutSlowInEasing),
+            label = "segTabs"
+        )
+        Box(
+            Modifier
+                .offset(x = x)
+                .width(w)
+                .height(36.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(MaterialTheme.colorScheme.surface)
+        )
+        Row(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { i, label ->
+                val on = i == selected
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .clickable { onSelect(i) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        label,
+                        fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
+                        color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

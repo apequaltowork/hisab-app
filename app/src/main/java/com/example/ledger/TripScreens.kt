@@ -181,13 +181,13 @@ fun TripScreen(
                 ) {
                     Column(Modifier.padding(20.dp)) {
                         Text(s.totalSpent, color = on.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
-                        Text(rs(total), color = on, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                        Text(rs(animatedPaise(total, "trip-total-$tripId")), color = on, fontSize = 36.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             StatTile(s.expenses, exps.size.toString(), Modifier.weight(1f))
                             StatTile(
                                 if (settled) s.status else if (b > 0) s.youPay else s.youGet,
-                                if (settled) s.settled else rs(b),
+                                if (settled) s.settled else rs(animatedPaise(b, "trip-bal-$tripId")),
                                 Modifier.weight(1f)
                             )
                         }
@@ -198,7 +198,7 @@ fun TripScreen(
             if (exps.isEmpty()) item { EmptyText(s.noExpenses) }
             items(exps, key = { it.expense.id }) { ef ->
                 val removed = ef.shares.count { !it.active }
-                RowCard(onClick = { onExpense(ef.expense.id) }) {
+                RowCard(modifier = itemMotion(), onClick = { onExpense(ef.expense.id) }) {
                     Avatar("₹", size = 38.dp)
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -220,7 +220,7 @@ fun TripScreen(
                 item { SectionLabel(s.peopleInTrip) }
                 items(people, key = { "p$it" }) { id ->
                     val pv = data.pair(tripId, id)
-                    RowCard(onClick = { onPerson(id) }) {
+                    RowCard(modifier = itemMotion(), onClick = { onPerson(id) }) {
                         Avatar(initial(data.name(id)))
                         Column(Modifier.weight(1f)) {
                             Text(data.name(id), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

@@ -5,6 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +42,15 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose { }
             }
-            HisabTheme(settings) { App(vm) }
+            // Respect the phone's "Remove animations" / animator scale 0.
+            val reduceMotion = remember {
+                android.provider.Settings.Global.getFloat(
+                    contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+                ) == 0f
+            }
+            CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+                HisabTheme(settings) { App(vm) }
+            }
         }
     }
 }
@@ -51,7 +66,18 @@ fun App(vm: LedgerViewModel) {
         }
     }
 
-    NavHost(navController = nav, startDestination = "home") {
+    val reduce = LocalReduceMotion.current
+    val spec = tween<androidx.compose.ui.unit.IntOffset>(300, easing = FastOutSlowInEasing)
+
+    // Opening a page slides it in from the right; going back slides it out again.
+    NavHost(
+        navController = nav,
+        startDestination = "home",
+        enterTransition = { if (reduce) EnterTransition.None else slideIntoContainer(SlideDirection.Start, spec) },
+        exitTransition = { if (reduce) ExitTransition.None else slideOutOfContainer(SlideDirection.Start, spec) },
+        popEnterTransition = { if (reduce) EnterTransition.None else slideIntoContainer(SlideDirection.End, spec) },
+        popExitTransition = { if (reduce) ExitTransition.None else slideOutOfContainer(SlideDirection.End, spec) }
+    ) {
         composable("home") {
             HomeScreen(
                 vm = vm,
