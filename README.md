@@ -2,12 +2,28 @@
 
 Kotlin + Jetpack Compose + Room. Offline, no account, no internet permission.
 
+## Features in this version
+- People with credit / debit entries and a note (tap an entry to edit, delete with undo)
+- Dashboard totals, People tab and Trips tab, search-free and fast
+- Trips: add expenses (amount, note, who paid, who shares); per-expense people can be removed
+  (kept greyed out with a "Removed on" note) and added back; amount, note and payer are editable
+- Equal split in whole paise, left-over paise go to the payer
+- Trip totals flow into each person's total on the dashboard
+- Archive: trips (read-only) and people with a zero balance (automatic)
+- Share a trip summary as a WhatsApp-ready text
+- Settings: 6 colour themes, System / Light / Dark, Hide amounts, your name for summaries
+
 ## Get the APK (no Android Studio needed)
 1. Create an empty GitHub repo and push this folder to it (branch `main`).
-2. Open the repo's **Actions** tab -> "Build APK" -> wait ~4-6 minutes.
+2. Open the repo's **Actions** tab -> "Build APK" -> wait ~5 minutes.
 3. Open the finished run -> **Artifacts** -> download `hisab-apk` -> unzip -> `app-debug.apk`.
 4. Copy it to your phone and install (allow "install unknown apps").
 
 ## Or build locally
 Open this folder in Android Studio (latest stable), let it sync, then
 Build -> Build APK(s). Output: app/build/outputs/apk/debug/app-debug.apk
+
+## Sign convention
+balance > 0  -> you need to pay that person
+balance < 0  -> you will get money from that person
+Credit adds to the balance, Debit subtracts. Change the wording in `statusText` (Components.kt).
