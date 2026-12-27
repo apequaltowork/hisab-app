@@ -14,6 +14,8 @@ Kotlin + Jetpack Compose + Room. Offline, no account, no internet permission.
 - Share a trip summary as a WhatsApp-ready text
 - Settings: language (English by default, Gujarati, Hindi), 6 colour themes,
   System / Light / Dark, Hide amounts, your name for summaries
+- Backup and restore to a file (Google Drive, phone storage), undo for the last restore, CSV export.
+  Uses the system file picker, so there is still no internet permission
 - Transitions: pages slide in and out, totals count up, the tab highlight glides, list rows fade
   and slide when added or deleted. All of them switch off when the phone's animations are off.
 - All app text lives in `Strings.kt` (one set per language; a missing translation fails the build)
@@ -32,3 +34,8 @@ Build -> Build APK(s). Output: app/build/outputs/apk/debug/app-debug.apk
 balance > 0  -> you need to pay that person
 balance < 0  -> you will get money from that person
 Credit adds to the balance, Debit subtracts. Change the wording in `statusText` (Components.kt).
+
+## Signing (needed for updates to install over the old version)
+Repo secrets `SIGNING_KEY_BASE64` (PKCS12 file, alias `hisab`) and `SIGNING_PASSWORD` hold the permanent key.
+Without them the build artifact is named TEST-ONLY: do not install it, it can never be updated.
+Never lose or change the key.

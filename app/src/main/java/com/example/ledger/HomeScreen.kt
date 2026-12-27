@@ -37,6 +37,7 @@ fun HomeScreen(
     onSettings: () -> Unit
 ) {
     val data by vm.data.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
     val s = LocalStr.current
     var tab by rememberSaveable { mutableStateOf(0) }
     var showArchPeople by rememberSaveable { mutableStateOf(false) }
@@ -107,6 +108,23 @@ fun HomeScreen(
                 }
             }
             item { SummaryHeader(pay, get) }
+            // Remind once there is something worth losing and no backup for two weeks.
+            if (data.entries.size + data.expenses.size >= 5 &&
+                System.currentTimeMillis() - settings.lastBackup > 14L * 24 * 60 * 60 * 1000
+            ) {
+                item {
+                    RowCard(onClick = onSettings) {
+                        Column(Modifier.weight(1f)) {
+                            Text(s.remindBackup, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                s.remindBackupDesc,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
             item { SegTabs(listOf(s.people, s.trips), tab) { tab = it } }
 
             if (tab == 0) {

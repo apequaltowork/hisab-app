@@ -10,7 +10,9 @@ data class Settings(
     val mode: Int = 0,
     val hide: Boolean = false,
     val name: String = "Me",
-    val lang: Int = 0
+    val lang: Int = 0,
+    /** When the user last saved a backup file (0 = never). Stays on this phone, never in the file. */
+    val lastBackup: Long = 0
 )
 
 class SettingsStore(context: Context) {
@@ -22,7 +24,8 @@ class SettingsStore(context: Context) {
             mode = prefs.getInt("mode", 0),
             hide = prefs.getBoolean("hide", false),
             name = prefs.getString("name", "Me") ?: "Me",
-            lang = prefs.getInt("lang", 0)
+            lang = prefs.getInt("lang", 0),
+            lastBackup = prefs.getLong("lastBackup", 0)
         )
     )
     val state: StateFlow<Settings> = _state
@@ -36,6 +39,7 @@ class SettingsStore(context: Context) {
             .putBoolean("hide", n.hide)
             .putString("name", n.name)
             .putInt("lang", n.lang)
+            .putLong("lastBackup", n.lastBackup)
             .apply()
     }
 }

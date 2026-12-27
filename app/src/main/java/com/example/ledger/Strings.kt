@@ -158,6 +158,28 @@ interface Str {
     val deleteExpenseTitle: String
     val deleteExpenseBody: String
 
+    // backup
+    val backup: String
+    val backupDesc: String
+    val backupNow: String
+    val restore: String
+    val exportCsv: String
+    val neverBackedUp: String
+    val backupSaved: String
+    val csvSaved: String
+    val fileFailed: String
+    val badBackup: String
+    val restoreTitle: String
+    val restored: String
+    val undoRestore: String
+    val undoRestoreTitle: String
+    val undoRestoreBody: String
+    val remindBackup: String
+    val remindBackupDesc: String
+    fun lastBackup(date: String): String
+    fun restoreBody(date: String, people: Int, entries: Int, trips: Int): String
+    val csvHeader: List<String>
+
     // WhatsApp summary
     fun sumTotal(total: String, n: Int): String
     val sumPaid: String
@@ -335,6 +357,28 @@ object En : Str {
     override val sumAllSettled = "All settled ✅"
     override val sumToSettle = "To settle:"
     override val sumSentFrom = "— sent from Nano Hisab"
+
+    override val backup = "Backup"
+    override val backupDesc = "Save a file with all your data to Google Drive or your phone. Keep it somewhere safe: anyone who opens the file can read it."
+    override val backupNow = "Back up now"
+    override val restore = "Restore"
+    override val exportCsv = "Export to Excel (CSV)"
+    override val neverBackedUp = "No backup saved yet"
+    override val backupSaved = "Backup saved"
+    override val csvSaved = "CSV file saved"
+    override val fileFailed = "Couldn't save the file. Try again."
+    override val badBackup = "This file isn't a Nano Hisab backup, or it's damaged. Nothing was changed."
+    override val restoreTitle = "Replace all data?"
+    override val restored = "Data restored"
+    override val undoRestore = "Undo last restore"
+    override val undoRestoreTitle = "Undo last restore?"
+    override val undoRestoreBody = "Your data goes back to how it was before the restore. Anything added since then is removed."
+    override val remindBackup = "Back up your data"
+    override val remindBackupDesc = "If this phone is lost, your entries are lost too."
+    override fun lastBackup(date: String) = "Last backup: $date"
+    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int) =
+        "The backup from $date has $people people, $entries entries and $trips trips. It replaces everything in the app now. You can undo this in Settings."
+    override val csvHeader = listOf("Date", "Type", "Person", "Trip", "Note", "Amount", "Paid by", "Shared by")
 }
 
 // =====================================================================
@@ -493,6 +537,28 @@ object Gu : Str {
     override val sumAllSettled = "બધું ચૂકતે ✅"
     override val sumToSettle = "ચૂકતે કરવા:"
     override val sumSentFrom = "— નેનો હિસાબ એપમાંથી"
+
+    override val backup = "બેકઅપ"
+    override val backupDesc = "તમારો બધો ડેટા એક ફાઇલમાં Google Drive અથવા ફોનમાં સેવ કરો. ફાઇલ સાચવીને રાખો: જે ખોલે તે વાંચી શકે છે."
+    override val backupNow = "બેકઅપ લો"
+    override val restore = "રિસ્ટોર કરો"
+    override val exportCsv = "Excel (CSV) માં કાઢો"
+    override val neverBackedUp = "હજી કોઈ બેકઅપ નથી"
+    override val backupSaved = "બેકઅપ સેવ થયું"
+    override val csvSaved = "CSV ફાઇલ સેવ થઈ"
+    override val fileFailed = "ફાઇલ સેવ ન થઈ. ફરી પ્રયાસ કરો."
+    override val badBackup = "આ નેનો હિસાબનું બેકઅપ નથી, અથવા ફાઇલ બગડેલી છે. કંઈ બદલાયું નથી."
+    override val restoreTitle = "બધો ડેટા બદલવો છે?"
+    override val restored = "ડેટા રિસ્ટોર થયો"
+    override val undoRestore = "છેલ્લું રિસ્ટોર પાછું ખેંચો"
+    override val undoRestoreTitle = "છેલ્લું રિસ્ટોર પાછું ખેંચવું છે?"
+    override val undoRestoreBody = "તમારો ડેટા રિસ્ટોર પહેલાં જેવો થઈ જશે. ત્યાર પછી ઉમેરેલું બધું દૂર થશે."
+    override val remindBackup = "તમારા ડેટાનું બેકઅપ લો"
+    override val remindBackupDesc = "ફોન ખોવાઈ જાય તો તમારી એન્ટ્રી પણ જતી રહેશે."
+    override fun lastBackup(date: String) = "છેલ્લું બેકઅપ: $date"
+    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int) =
+        "$date ના બેકઅપમાં $people લોકો, $entries એન્ટ્રી અને $trips ટ્રિપ છે. તે એપનો હાલનો બધો ડેટા બદલી નાખશે. સેટિંગ્સમાંથી આ પાછું ખેંચી શકાય છે."
+    override val csvHeader = listOf("તારીખ", "પ્રકાર", "વ્યક્તિ", "ટ્રિપ", "નોંધ", "રકમ", "ચૂકવનાર", "ભાગીદાર")
 }
 
 // =====================================================================
@@ -651,4 +717,26 @@ object Hi : Str {
     override val sumAllSettled = "सब चुकता ✅"
     override val sumToSettle = "चुकता करने के लिए:"
     override val sumSentFrom = "— नैनो हिसाब ऐप से"
+
+    override val backup = "बैकअप"
+    override val backupDesc = "अपना सारा डेटा एक फ़ाइल में Google Drive या फ़ोन में सेव करें. फ़ाइल संभालकर रखें: जो खोलेगा वह पढ़ सकता है."
+    override val backupNow = "बैकअप लें"
+    override val restore = "रिस्टोर करें"
+    override val exportCsv = "Excel (CSV) में निकालें"
+    override val neverBackedUp = "अभी कोई बैकअप नहीं"
+    override val backupSaved = "बैकअप सेव हो गया"
+    override val csvSaved = "CSV फ़ाइल सेव हो गई"
+    override val fileFailed = "फ़ाइल सेव नहीं हुई. फिर कोशिश करें."
+    override val badBackup = "यह नैनो हिसाब का बैकअप नहीं है, या फ़ाइल खराब है. कुछ नहीं बदला."
+    override val restoreTitle = "सारा डेटा बदलें?"
+    override val restored = "डेटा रिस्टोर हो गया"
+    override val undoRestore = "पिछला रिस्टोर वापस लें"
+    override val undoRestoreTitle = "पिछला रिस्टोर वापस लें?"
+    override val undoRestoreBody = "आपका डेटा रिस्टोर से पहले जैसा हो जाएगा. उसके बाद जोड़ा गया सब हट जाएगा."
+    override val remindBackup = "अपने डेटा का बैकअप लें"
+    override val remindBackupDesc = "फ़ोन खो गया तो आपकी एंट्री भी चली जाएँगी."
+    override fun lastBackup(date: String) = "पिछला बैकअप: $date"
+    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int) =
+        "$date के बैकअप में $people लोग, $entries एंट्री और $trips ट्रिप हैं. यह ऐप का मौजूदा सारा डेटा बदल देगा. सेटिंग्स से इसे वापस लिया जा सकता है."
+    override val csvHeader = listOf("तारीख", "प्रकार", "व्यक्ति", "ट्रिप", "नोट", "रकम", "भुगतान", "हिस्सेदार")
 }

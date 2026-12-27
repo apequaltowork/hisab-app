@@ -5,19 +5,36 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// The permanent signing key comes from GitHub secrets; it is never stored in this repo.
+val signingKey: String? = System.getenv("SIGNING_KEY_FILE")
+
 android {
     namespace = "com.example.ledger"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.ledger"
+        // Not com.example.ledger: early builds used that id with throwaway keys and cannot be updated.
+        applicationId = "com.nanohisab.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Must go up with every build, or Android refuses the update.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "1.1"
     }
 
+    signingConfigs {
+        if (signingKey != null) {
+            create("permanent") {
+                storeFile = file(signingKey)
+                storePassword = System.getenv("SIGNING_PASSWORD")
+                keyAlias = "hisab"
+                keyPassword = System.getenv("SIGNING_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
+    }
     buildTypes {
+        debug { if (signingKey != null) signingConfig = signingConfigs.getByName("permanent") }
         release { isMinifyEnabled = false }
     }
     compileOptions {
@@ -42,4 +59,6 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

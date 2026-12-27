@@ -1,14 +1,19 @@
 package com.example.ledger
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.math.abs
 
 class LedgerViewModel(app: Application) : AndroidViewModel(app) {
@@ -132,4 +137,79 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     fun setHide(hide: Boolean) = store.update { it.copy(hide = hide) }
     fun setName(name: String) = store.update { it.copy(name = name) }
     fun setLang(lang: Int) = store.update { it.copy(lang = lang) }
+
+    // ---------------------------------------------------------------- backup
+
+    private val resolver = app.contentResolver
+
+    /** The data as it was just before the last restore, so a wrong restore can be undone. */
+    private val undoFile = File(app.filesDir, "before_restore.json")
+    private val _canUndoRestore = MutableStateFlow(undoFile.exists())
+    val canUndoRestore: StateFlow<Boolean> = _canUndoRestore
+
+    private suspend fun snapshot(): Backup = db.withTransaction {
+        Backup(
+            System.currentTimeMillis(), dao.allPersons(), dao.allEntries(), dao.allTrips(),
+            dao.allExpenses(), dao.allShares(), store.state.value
+        )
+    }
+
+    private fun write(uri: Uri, text: String) {
+        // "wt" empties an existing file first; some storage apps only accept "w".
+        val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull()
+            ?: resolver.openOutputStream(uri, "w")
+            ?: error("Cannot open file")
+        out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** All or nothing: if any row fails, the old data is left exactly as it was. */
+    private suspend fun replaceAll(b: Backup) {
+        db.withTransaction {
+            dao.clearShares(); dao.clearExpenses(); dao.clearTrips(); dao.clearEntries(); dao.clearPersons()
+            dao.putPersons(b.persons); dao.putEntries(b.entries); dao.putTrips(b.trips)
+            dao.putExpenses(b.expenses); dao.putShares(b.shares)
+        }
+        store.update { b.settings.copy(lastBackup = it.lastBackup) }
+    }
+
+    private fun attempt(onDone: (Boolean) -> Unit, work: suspend () -> Unit) {
+        viewModelScope.launch {
+            onDone(runCatching { withContext(Dispatchers.IO) { work() } }.isSuccess)
+        }
+    }
+
+    fun backupTo(uri: Uri, onDone: (Boolean) -> Unit) = attempt(onDone) {
+        write(uri, backupToJson(snapshot()))
+        store.update { it.copy(lastBackup = System.currentTimeMillis()) }
+    }
+
+    fun exportCsv(uri: Uri, s: Str, onDone: (Boolean) -> Unit) = attempt(onDone) {
+        write(uri, backupToCsv(snapshot(), s))
+    }
+
+    /** Only reads and checks the file; null if it is not a usable backup. */
+    fun readBackup(uri: Uri, onRead: (Backup?) -> Unit) {
+        viewModelScope.launch {
+            onRead(runCatching {
+                withContext(Dispatchers.IO) {
+                    val input = resolver.openInputStream(uri) ?: error("Cannot open file")
+                    backupFromJson(input.use { readLimited(it) })
+                }
+            }.getOrNull())
+        }
+    }
+
+    fun restore(b: Backup, onDone: (Boolean) -> Unit) = attempt(onDone) {
+        val temp = File(undoFile.path + ".tmp")
+        temp.writeText(backupToJson(snapshot()))
+        replaceAll(b)
+        undoFile.delete()
+        _canUndoRestore.value = temp.renameTo(undoFile)
+    }
+
+    fun undoRestore(onDone: (Boolean) -> Unit) = attempt(onDone) {
+        replaceAll(backupFromJson(undoFile.readText()))
+        undoFile.delete()
+        _canUndoRestore.value = false
+    }
 }

@@ -111,6 +111,23 @@ interface LedgerDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertShares(list: List<ShareEntity>)
     @Query("DELETE FROM shares WHERE expenseId = :id") suspend fun deleteSharesFor(id: Long)
+
+    // Backup and restore. These add no columns or tables, so the database version stays the same.
+    @Query("SELECT * FROM persons") suspend fun allPersons(): List<PersonEntity>
+    @Query("SELECT * FROM entries") suspend fun allEntries(): List<EntryEntity>
+    @Query("SELECT * FROM trips") suspend fun allTrips(): List<TripEntity>
+    @Query("SELECT * FROM expenses") suspend fun allExpenses(): List<ExpenseEntity>
+    @Query("SELECT * FROM shares") suspend fun allShares(): List<ShareEntity>
+    @Insert suspend fun putPersons(list: List<PersonEntity>)
+    @Insert suspend fun putEntries(list: List<EntryEntity>)
+    @Insert suspend fun putTrips(list: List<TripEntity>)
+    @Insert suspend fun putExpenses(list: List<ExpenseEntity>)
+    @Insert suspend fun putShares(list: List<ShareEntity>)
+    @Query("DELETE FROM shares") suspend fun clearShares()
+    @Query("DELETE FROM expenses") suspend fun clearExpenses()
+    @Query("DELETE FROM trips") suspend fun clearTrips()
+    @Query("DELETE FROM entries") suspend fun clearEntries()
+    @Query("DELETE FROM persons") suspend fun clearPersons()
 }
 
 @Database(
