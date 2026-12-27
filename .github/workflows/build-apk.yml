@@ -35,6 +35,15 @@ jobs:
         if: failure()
         run: |
           grep -E '^e: |FAILED|^\* What|Exception|Error' build.log | head -9 | sed 's/^/::error::/' || true
+      # Public fingerprint of the permanent key. A different key would block updates on every phone.
+      - name: Check the APK is signed with the permanent key
+        if: env.SIGNING_KEY_FILE != ''
+        run: |
+          want=87e95d8754ca6005b10defadcd51c530240aed49e655d3aa51554db46acd5f9a
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          got=$("$signer" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          if [ "$got" != "$want" ]; then echo "::error::Wrong signing key: $got"; exit 1; fi
+          echo "::notice::Signed with the permanent key"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APK_NAME }}
