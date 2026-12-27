@@ -161,12 +161,12 @@ private fun BackupCard(vm: LedgerViewModel, settings: Settings, snackbar: Snackb
             enabled = !busy,
             modifier = Modifier.fillMaxWidth()
         ) { Text(s.backupNow) }
-        OutlinedButton(
+        FilledTonalButton(
             onClick = { openBackup.launch(arrayOf("*/*")) },
             enabled = !busy,
             modifier = Modifier.fillMaxWidth()
         ) { Text(s.restore) }
-        OutlinedButton(
+        FilledTonalButton(
             onClick = { saveCsv.launch(fileName("csv")) },
             enabled = !busy,
             modifier = Modifier.fillMaxWidth()

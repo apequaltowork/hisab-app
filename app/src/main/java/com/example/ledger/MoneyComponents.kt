@@ -107,7 +107,7 @@ fun MoneyRow(title: String, day: Long, amount: Long, modifier: Modifier = Modifi
 fun DateButton(label: String, day: Long, onPick: (Long) -> Unit) {
     val s = LocalStr.current
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+    FilledTonalButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Default.DateRange, contentDescription = null)
         Spacer(Modifier.width(8.dp))
         Text("$label: ${dayLabel(day)}")

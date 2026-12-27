@@ -66,7 +66,7 @@ fun PocketScreen(vm: MoneyViewModel) {
                 }
                 item { PocketHero(sum, "pocket-$month") }
                 item {
-                    OutlinedButton(onClick = { settingPocket = true }, modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(onClick = { settingPocket = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (hasPocket) s.editPocket else s.setPocket)
                     }
                 }

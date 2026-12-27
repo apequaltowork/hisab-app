@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -217,7 +218,7 @@ fun PlanScreen(vm: MoneyViewModel, planId: Long, onBack: () -> Unit) {
                     Card(
                         onClick = { askUndo = t },
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = green.copy(alpha = 0.14f)),
+                        colors = CardDefaults.cardColors(containerColor = green.copy(alpha = 0.14f).compositeOver(MaterialTheme.colorScheme.surface)),
                         border = BorderStroke(1.dp, green)
                     ) {
                         Column(
