@@ -24,7 +24,21 @@ jobs:
       - name: Load the signing key
         if: env.SIGNING_KEY_BASE64 != ''
         run: |
-          echo "$SIGNING_KEY_BASE64" | base64 -d > "$RUNNER_TEMP/hisab.p12"
+          # Spaces and line breaks picked up while pasting are ignored. Only lengths are ever printed.
+          key=$(printf %s "$SIGNING_KEY_BASE64" | tr -d '[:space:]')
+          export PW=$(printf %s "$SIGNING_PASSWORD" | tr -d '[:space:]')
+          if ! printf %s "$key" | base64 -d > "$RUNNER_TEMP/hisab.p12" 2>/dev/null; then
+            echo "::error::SIGNING_KEY_BASE64 is not valid (has ${#key} characters, should be 5696)"; bad=1
+          fi
+          if [ ${#PW} -ne 48 ]; then
+            echo "::error::SIGNING_PASSWORD has ${#PW} characters, should be 48"; bad=1
+          fi
+          if [ -n "$bad" ]; then exit 1; fi
+          if ! openssl pkcs12 -in "$RUNNER_TEMP/hisab.p12" -passin env:PW -noout 2>/dev/null; then
+            echo "::error::The key does not open with this password (key has ${#key} characters, should be 5696)"; exit 1
+          fi
+          echo "::add-mask::$PW"
+          echo "SIGNING_PASSWORD=$PW" >> "$GITHUB_ENV"
           echo "SIGNING_KEY_FILE=$RUNNER_TEMP/hisab.p12" >> "$GITHUB_ENV"
           echo "APK_NAME=hisab-apk" >> "$GITHUB_ENV"
       - name: Test and build APK
