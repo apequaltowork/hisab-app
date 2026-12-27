@@ -46,6 +46,19 @@ android {
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
+// The Android system files used by the database test. Gradle downloads (and caches) them,
+// because Robolectric's own downloader is unreliable on build servers. Must match its version.
+val robolectricAndroid: Configuration by configurations.creating { isTransitive = false }
+val robolectricFiles = tasks.register<Copy>("robolectricFiles") {
+    from(robolectricAndroid)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricFiles)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric").get().asFile.path)
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")
@@ -62,5 +75,6 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    robolectricAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
     testImplementation("org.json:json:20240303")
 }
