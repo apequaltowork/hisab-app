@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 
 /** Opens a database made by the first version with today's code. Room itself checks every table matches. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
+@Config(sdk = [35], application = Application::class)
 class MigrationTest {
     @Test fun version1DataSurvivesTheUpdate() = runBlocking {
         val ctx = RuntimeEnvironment.getApplication()
