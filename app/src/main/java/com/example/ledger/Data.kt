@@ -131,17 +131,22 @@ interface LedgerDao {
 }
 
 @Database(
-    entities = [PersonEntity::class, EntryEntity::class, TripEntity::class, ExpenseEntity::class, ShareEntity::class],
-    version = 1,
+    entities = [PersonEntity::class, EntryEntity::class, TripEntity::class, ExpenseEntity::class, ShareEntity::class,
+        PocketMonthEntity::class, PocketExpenseEntity::class, SavingLabelEntity::class, SavingItemEntity::class,
+        InvestPlanEntity::class, InvestTickEntity::class],
+    // Raising this always needs a Migration, or existing users' data cannot be opened.
+    version = 2,
     exportSchema = false
 )
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): LedgerDao
+    abstract fun money(): MoneyDao
 
     companion object {
         @Volatile private var instance: AppDb? = null
         fun get(context: Context): AppDb = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, AppDb::class.java, "hisab.db")
+                .addMigrations(MIGRATION_1_2)
                 .build().also { instance = it }
         }
     }

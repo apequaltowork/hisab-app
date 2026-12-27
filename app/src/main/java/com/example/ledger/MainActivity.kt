@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val vm: LedgerViewModel = viewModel()
+            val money: MoneyViewModel = viewModel()
             val settings by vm.settings.collectAsStateWithLifecycle()
             val dark = resolveDark(settings.mode)
             // Status and navigation bar icons follow the chosen mode, not only the phone's.
@@ -49,14 +50,14 @@ class MainActivity : ComponentActivity() {
                 ) == 0f
             }
             CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
-                HisabTheme(settings) { App(vm) }
+                HisabTheme(settings) { App(vm, money) }
             }
         }
     }
 }
 
 @Composable
-fun App(vm: LedgerViewModel) {
+fun App(vm: LedgerViewModel, money: MoneyViewModel) {
     val nav = rememberNavController()
     val back: () -> Unit = { nav.popBackStack() }
     val longArg = { name: String, default: Long ->
@@ -79,14 +80,36 @@ fun App(vm: LedgerViewModel) {
         popExitTransition = { if (reduce) ExitTransition.None else slideOutOfContainer(SlideDirection.End, spec) }
     ) {
         composable("home") {
-            HomeScreen(
-                vm = vm,
-                onAddEntry = { nav.navigate("entry") },
-                onNewTrip = { nav.navigate("newTrip") },
-                onPerson = { nav.navigate("person/$it") },
-                onTrip = { nav.navigate("trip/$it") },
-                onSettings = { nav.navigate("settings") }
-            )
+            MainTabs { tab ->
+                when (tab) {
+                    0 -> {
+                        val records by money.data.collectAsStateWithLifecycle()
+                        HomeScreen(
+                            vm = vm,
+                            moneyRecords = records.records,
+                            onAddEntry = { nav.navigate("entry") },
+                            onNewTrip = { nav.navigate("newTrip") },
+                            onPerson = { nav.navigate("person/$it") },
+                            onTrip = { nav.navigate("trip/$it") },
+                            onSettings = { nav.navigate("settings") }
+                        )
+                    }
+                    1 -> PocketScreen(money)
+                    2 -> SavingsScreen(money) { nav.navigate("saving/$it") }
+                    else -> InvestScreen(money, { nav.navigate("addPlan") }) { nav.navigate("plan/$it") }
+                }
+            }
+        }
+        composable("saving/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+            SavingLabelScreen(money, e.arguments?.getLong("id") ?: -1L, back)
+        }
+        composable("addPlan") {
+            AddPlanScreen(money, back) { id ->
+                nav.navigate("plan/$id") { popUpTo("addPlan") { inclusive = true } }
+            }
+        }
+        composable("plan/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+            PlanScreen(money, e.arguments?.getLong("id") ?: -1L, back)
         }
         composable("person/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
             val id = e.arguments?.getLong("id") ?: -1L

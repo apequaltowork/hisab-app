@@ -107,7 +107,7 @@ fun SettingsScreen(vm: LedgerViewModel, onBack: () -> Unit) {
             }
 
             Text(
-                s.appName + " 1.1",
+                s.appName + " 1.2",
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 24.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -182,7 +182,7 @@ private fun BackupCard(vm: LedgerViewModel, settings: Settings, snackbar: Snackb
         AlertDialog(
             onDismissRequest = { pending = null },
             title = { Text(s.restoreTitle) },
-            text = { Text(s.restoreBody(dateText(b.createdAt), b.persons.size, b.entries.size, b.trips.size)) },
+            text = { Text(s.restoreBody(dateText(b.createdAt), b.persons.size, b.entries.size, b.trips.size, b.money.records)) },
             confirmButton = {
                 TextButton(onClick = {
                     pending = null

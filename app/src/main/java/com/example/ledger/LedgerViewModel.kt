@@ -19,6 +19,7 @@ import kotlin.math.abs
 class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     private val db = AppDb.get(app)
     private val dao = db.dao()
+    private val money = db.money()
     private val store = SettingsStore(app)
 
     val settings: StateFlow<Settings> = store.state
@@ -150,7 +151,11 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun snapshot(): Backup = db.withTransaction {
         Backup(
             System.currentTimeMillis(), dao.allPersons(), dao.allEntries(), dao.allTrips(),
-            dao.allExpenses(), dao.allShares(), store.state.value
+            dao.allExpenses(), dao.allShares(), store.state.value,
+            MoneyData(
+                money.allMonths(), money.allExpenses(), money.allLabels(),
+                money.allItems(), money.allPlans(), money.allTicks()
+            )
         )
     }
 
@@ -168,6 +173,11 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
             dao.clearShares(); dao.clearExpenses(); dao.clearTrips(); dao.clearEntries(); dao.clearPersons()
             dao.putPersons(b.persons); dao.putEntries(b.entries); dao.putTrips(b.trips)
             dao.putExpenses(b.expenses); dao.putShares(b.shares)
+
+            money.clearMonths(); money.clearExpenses(); money.clearItems()
+            money.clearLabels(); money.clearTicks(); money.clearPlans()
+            money.putMonths(b.money.months); money.putExpenses(b.money.expenses); money.putLabels(b.money.labels)
+            money.putItems(b.money.items); money.putPlans(b.money.plans); money.putTicks(b.money.ticks)
         }
         store.update { b.settings.copy(lastBackup = it.lastBackup) }
     }

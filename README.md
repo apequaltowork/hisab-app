@@ -14,6 +14,9 @@ Kotlin + Jetpack Compose + Room. Offline, no account, no internet permission.
 - Share a trip summary as a WhatsApp-ready text
 - Settings: language (English by default, Gujarati, Hindi), 6 colour themes,
   System / Light / Dark, Hide amounts, your name for summaries
+- My pocket: monthly amount, expenses, where you spend most, month and year report
+- My savings: labels you fill in yourself, or automatic daily/weekly/monthly ones with a saved switch
+- My investments: plans from a fixed list (first: 365-day challenge, ₹1 to ₹365)
 - Backup and restore to a file (Google Drive, phone storage), undo for the last restore, CSV export.
   Uses the system file picker, so there is still no internet permission
 - Transitions: pages slide in and out, totals count up, the tab highlight glides, list rows fade

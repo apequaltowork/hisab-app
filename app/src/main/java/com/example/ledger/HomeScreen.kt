@@ -30,6 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun HomeScreen(
     vm: LedgerViewModel,
+    /** Pocket, savings and investment records, counted for the backup reminder. */
+    moneyRecords: Int,
     onAddEntry: () -> Unit,
     onNewTrip: () -> Unit,
     onPerson: (Long) -> Unit,
@@ -109,7 +111,7 @@ fun HomeScreen(
             }
             item { SummaryHeader(pay, get) }
             // Remind once there is something worth losing and no backup for two weeks.
-            if (data.entries.size + data.expenses.size >= 5 &&
+            if (data.entries.size + data.expenses.size + moneyRecords >= 5 &&
                 System.currentTimeMillis() - settings.lastBackup > 14L * 24 * 60 * 60 * 1000
             ) {
                 item {

@@ -177,8 +177,76 @@ interface Str {
     val remindBackup: String
     val remindBackupDesc: String
     fun lastBackup(date: String): String
-    fun restoreBody(date: String, people: Int, entries: Int, trips: Int): String
+    fun restoreBody(date: String, people: Int, entries: Int, trips: Int, others: Int): String
     val csvHeader: List<String>
+
+    // pocket, savings, investments
+    val ok: String
+    val date: String
+    val previous: String
+    val next: String
+    val itemDeleted: String
+    val noNote: String
+    val tabHisab: String
+    val tabPocket: String
+    val tabSavings: String
+    val tabInvest: String
+    val pocketTitle: String
+    val savingsTitle: String
+    val investTitle: String
+    val month: String
+    val report: String
+    val setPocket: String
+    val editPocket: String
+    val pocketAmount: String
+    val pocket: String
+    val spent: String
+    val leftToSpend: String
+    val overspent: String
+    val expensesTapEdit: String
+    val editExpense: String
+    val noPocketExpenses: String
+    val byMonth: String
+    val noReport: String
+    val totalSaved: String
+    val newLabel: String
+    val editLabel: String
+    val labelName: String
+    val normal: String
+    val auto: String
+    val normalDesc: String
+    val autoDesc: String
+    val startDate: String
+    val noLabels: String
+    val addSaving: String
+    val editSaving: String
+    val noSavings: String
+    val saved: String
+    val notSaved: String
+    val deleteLabelBody: String
+    val totalInvested: String
+    val invested: String
+    val toInvest: String
+    val remaining: String
+    val target: String
+    val addPlan: String
+    val choosePlan: String
+    val startPlan: String
+    val planNameLabel: String
+    val noPlans: String
+    val planDone: String
+    val noneInvested: String
+    val deletePlanBody: String
+    val everyNames: List<String>
+    fun spendMost(name: String, percent: Int): String
+    fun notSavedCount(n: Int): String
+    fun nextOn(date: String): String
+    fun investAsk(a: String): String
+    fun investBody(time: String): String
+    fun uninvestAsk(a: String): String
+    fun uninvestBody(time: String): String
+    fun planName(type: PlanType): String
+    fun planDesc(type: PlanType): String
 
     // WhatsApp summary
     fun sumTotal(total: String, n: Int): String
@@ -376,9 +444,80 @@ object En : Str {
     override val remindBackup = "Back up your data"
     override val remindBackupDesc = "If this phone is lost, your entries are lost too."
     override fun lastBackup(date: String) = "Last backup: $date"
-    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int) =
-        "The backup from $date has $people people, $entries entries and $trips trips. It replaces everything in the app now. You can undo this in Settings."
+    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int, others: Int) =
+        "The backup from $date has $people people, $entries entries, $trips trips and $others pocket, savings and investment records. It replaces everything in the app now. You can undo this in Settings."
     override val csvHeader = listOf("Date", "Type", "Person", "Trip", "Note", "Amount", "Paid by", "Shared by")
+
+    override val ok = "OK"
+    override val date = "Date"
+    override val previous = "Previous"
+    override val next = "Next"
+    override val itemDeleted = "Deleted"
+    override val noNote = "No note"
+    override val tabHisab = "Hisab"
+    override val tabPocket = "Pocket"
+    override val tabSavings = "Savings"
+    override val tabInvest = "Invest"
+    override val pocketTitle = "My pocket"
+    override val savingsTitle = "My savings"
+    override val investTitle = "My investments"
+    override val month = "Month"
+    override val report = "Report"
+    override val setPocket = "Set pocket amount"
+    override val editPocket = "Change pocket amount"
+    override val pocketAmount = "Pocket amount for this month"
+    override val pocket = "Pocket"
+    override val spent = "Spent"
+    override val leftToSpend = "Left in pocket"
+    override val overspent = "Spent more than pocket"
+    override val expensesTapEdit = "Expenses · tap to edit"
+    override val editExpense = "Edit expense"
+    override val noPocketExpenses = "No expenses in this month."
+    override val byMonth = "Month by month · tap to open"
+    override val noReport = "Nothing in this year yet."
+    override val totalSaved = "Total saved"
+    override val newLabel = "New label"
+    override val editLabel = "Edit label"
+    override val labelName = "Label name"
+    override val normal = "Normal"
+    override val auto = "Auto"
+    override val normalDesc = "You add each saving yourself with a date, note and amount."
+    override val autoDesc = "The same amount is listed automatically each time. You only switch on whether you saved it."
+    override val startDate = "Starts on"
+    override val noLabels = "No savings yet. Tap “New label”."
+    override val addSaving = "Add saving"
+    override val editSaving = "Edit saving"
+    override val noSavings = "Nothing saved here yet."
+    override val saved = "Saved"
+    override val notSaved = "Not saved yet"
+    override val deleteLabelBody = "This deletes the label and all savings in it."
+    override val totalInvested = "Total invested"
+    override val invested = "Invested"
+    override val toInvest = "To invest"
+    override val remaining = "Remaining"
+    override val target = "Target"
+    override val addPlan = "Add plan"
+    override val choosePlan = "Choose a plan"
+    override val startPlan = "Start plan"
+    override val planNameLabel = "Name for this plan"
+    override val noPlans = "No plans yet. Tap “Add plan”."
+    override val planDone = "Plan complete. Every amount is invested 🎉"
+    override val noneInvested = "Nothing invested yet. Tap an amount in the first tab."
+    override val deletePlanBody = "This deletes the plan and its whole investment record. You cannot undo this."
+    override val everyNames = listOf("Daily", "Weekly", "Monthly")
+    override fun spendMost(name: String, percent: Int) = "You spend most on $name: $percent%"
+    override fun notSavedCount(n: Int) = "$n not saved yet"
+    override fun nextOn(date: String) = "Next on $date"
+    override fun investAsk(a: String) = "Invested $a?"
+    override fun investBody(time: String) = "It turns green with $time, adds to your total and moves to the Invested tab."
+    override fun uninvestAsk(a: String) = "Remove $a from invested?"
+    override fun uninvestBody(time: String) = "You invested it on $time. OK removes it from your total. Cancel keeps it."
+    override fun planName(type: PlanType) = when (type) {
+        PlanType.DAILY_365 -> "365-Day Daily Incremental Investment Challenge"
+    }
+    override fun planDesc(type: PlanType) = when (type) {
+        PlanType.DAILY_365 -> "365 amounts from ₹1 to ₹365. Invest one each day, in any order."
+    }
 }
 
 // =====================================================================
@@ -556,9 +695,80 @@ object Gu : Str {
     override val remindBackup = "તમારા ડેટાનું બેકઅપ લો"
     override val remindBackupDesc = "ફોન ખોવાઈ જાય તો તમારી એન્ટ્રી પણ જતી રહેશે."
     override fun lastBackup(date: String) = "છેલ્લું બેકઅપ: $date"
-    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int) =
-        "$date ના બેકઅપમાં $people લોકો, $entries એન્ટ્રી અને $trips ટ્રિપ છે. તે એપનો હાલનો બધો ડેટા બદલી નાખશે. સેટિંગ્સમાંથી આ પાછું ખેંચી શકાય છે."
+    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int, others: Int) =
+        "$date ના બેકઅપમાં $people લોકો, $entries એન્ટ્રી, $trips ટ્રિપ અને પોકેટ, બચત તથા રોકાણના $others રેકોર્ડ છે. તે એપનો હાલનો બધો ડેટા બદલી નાખશે. સેટિંગ્સમાંથી આ પાછું ખેંચી શકાય છે."
     override val csvHeader = listOf("તારીખ", "પ્રકાર", "વ્યક્તિ", "ટ્રિપ", "નોંધ", "રકમ", "ચૂકવનાર", "ભાગીદાર")
+
+    override val ok = "ઓકે"
+    override val date = "તારીખ"
+    override val previous = "પાછલું"
+    override val next = "આગલું"
+    override val itemDeleted = "કાઢી નાખ્યું"
+    override val noNote = "નોંધ નથી"
+    override val tabHisab = "હિસાબ"
+    override val tabPocket = "પોકેટ"
+    override val tabSavings = "બચત"
+    override val tabInvest = "રોકાણ"
+    override val pocketTitle = "મારું પોકેટ"
+    override val savingsTitle = "મારી બચત"
+    override val investTitle = "મારું રોકાણ"
+    override val month = "મહિનો"
+    override val report = "રિપોર્ટ"
+    override val setPocket = "પોકેટની રકમ નક્કી કરો"
+    override val editPocket = "પોકેટની રકમ બદલો"
+    override val pocketAmount = "આ મહિનાની પોકેટ રકમ"
+    override val pocket = "પોકેટ"
+    override val spent = "ખર્ચ"
+    override val leftToSpend = "પોકેટમાં બાકી"
+    override val overspent = "પોકેટ કરતાં વધુ ખર્ચ"
+    override val expensesTapEdit = "ખર્ચ · બદલવા ટેપ કરો"
+    override val editExpense = "ખર્ચ બદલો"
+    override val noPocketExpenses = "આ મહિનામાં કોઈ ખર્ચ નથી."
+    override val byMonth = "મહિના પ્રમાણે · ખોલવા ટેપ કરો"
+    override val noReport = "આ વર્ષમાં હજી કંઈ નથી."
+    override val totalSaved = "કુલ બચત"
+    override val newLabel = "નવું લેબલ"
+    override val editLabel = "લેબલ બદલો"
+    override val labelName = "લેબલનું નામ"
+    override val normal = "સામાન્ય"
+    override val auto = "ઓટો"
+    override val normalDesc = "તારીખ, નોંધ અને રકમ સાથે દરેક બચત તમે જાતે ઉમેરો છો."
+    override val autoDesc = "દર વખતે એ જ રકમ આપમેળે આવે છે. તમારે ફક્ત બચત કરી કે નહીં તે ચાલુ કરવાનું છે."
+    override val startDate = "શરૂઆત"
+    override val noLabels = "હજી કોઈ બચત નથી. “નવું લેબલ” ટેપ કરો."
+    override val addSaving = "બચત ઉમેરો"
+    override val editSaving = "બચત બદલો"
+    override val noSavings = "અહીં હજી કોઈ બચત નથી."
+    override val saved = "બચત કરી"
+    override val notSaved = "હજી બચત નથી કરી"
+    override val deleteLabelBody = "આ લેબલ અને તેની બધી બચત કાઢી નાખશે."
+    override val totalInvested = "કુલ રોકાણ"
+    override val invested = "રોકાણ કર્યું"
+    override val toInvest = "બાકી"
+    override val remaining = "બાકી રકમ"
+    override val target = "લક્ષ્ય"
+    override val addPlan = "પ્લાન ઉમેરો"
+    override val choosePlan = "પ્લાન પસંદ કરો"
+    override val startPlan = "પ્લાન શરૂ કરો"
+    override val planNameLabel = "આ પ્લાનનું નામ"
+    override val noPlans = "હજી કોઈ પ્લાન નથી. “પ્લાન ઉમેરો” ટેપ કરો."
+    override val planDone = "પ્લાન પૂરો. બધી રકમનું રોકાણ થયું 🎉"
+    override val noneInvested = "હજી કોઈ રોકાણ નથી. પહેલા ટેબમાં રકમ ટેપ કરો."
+    override val deletePlanBody = "આ પ્લાન અને તેનો રોકાણનો બધો રેકોર્ડ કાઢી નાખશે. આ પાછું નહીં આવે."
+    override val everyNames = listOf("દરરોજ", "દર અઠવાડિયે", "દર મહિને")
+    override fun spendMost(name: String, percent: Int) = "તમે સૌથી વધુ ખર્ચ કરો છો: $name, $percent%"
+    override fun notSavedCount(n: Int) = "$n બચત બાકી"
+    override fun nextOn(date: String) = "આગલી તારીખ $date"
+    override fun investAsk(a: String) = "$a નું રોકાણ કર્યું?"
+    override fun investBody(time: String) = "તે $time સાથે લીલું થશે, કુલમાં ઉમેરાશે અને “રોકાણ કર્યું” ટેબમાં જશે."
+    override fun uninvestAsk(a: String) = "$a રોકાણમાંથી કાઢવું છે?"
+    override fun uninvestBody(time: String) = "તમે $time ના રોજ રોકાણ કર્યું હતું. ઓકે કરવાથી કુલમાંથી નીકળી જશે. રદ કરવાથી રહેશે."
+    override fun planName(type: PlanType) = when (type) {
+        PlanType.DAILY_365 -> "365 દિવસનો રોજ વધતો રોકાણ ચેલેન્જ"
+    }
+    override fun planDesc(type: PlanType) = when (type) {
+        PlanType.DAILY_365 -> "₹1 થી ₹365 સુધીની 365 રકમ. રોજ એક રકમનું રોકાણ કરો, કોઈપણ ક્રમમાં."
+    }
 }
 
 // =====================================================================
@@ -736,7 +946,78 @@ object Hi : Str {
     override val remindBackup = "अपने डेटा का बैकअप लें"
     override val remindBackupDesc = "फ़ोन खो गया तो आपकी एंट्री भी चली जाएँगी."
     override fun lastBackup(date: String) = "पिछला बैकअप: $date"
-    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int) =
-        "$date के बैकअप में $people लोग, $entries एंट्री और $trips ट्रिप हैं. यह ऐप का मौजूदा सारा डेटा बदल देगा. सेटिंग्स से इसे वापस लिया जा सकता है."
+    override fun restoreBody(date: String, people: Int, entries: Int, trips: Int, others: Int) =
+        "$date के बैकअप में $people लोग, $entries एंट्री, $trips ट्रिप और पॉकेट, बचत व निवेश के $others रिकॉर्ड हैं. यह ऐप का मौजूदा सारा डेटा बदल देगा. सेटिंग्स से इसे वापस लिया जा सकता है."
     override val csvHeader = listOf("तारीख", "प्रकार", "व्यक्ति", "ट्रिप", "नोट", "रकम", "भुगतान", "हिस्सेदार")
+
+    override val ok = "ठीक है"
+    override val date = "तारीख"
+    override val previous = "पिछला"
+    override val next = "अगला"
+    override val itemDeleted = "हटा दिया"
+    override val noNote = "कोई नोट नहीं"
+    override val tabHisab = "हिसाब"
+    override val tabPocket = "पॉकेट"
+    override val tabSavings = "बचत"
+    override val tabInvest = "निवेश"
+    override val pocketTitle = "मेरा पॉकेट"
+    override val savingsTitle = "मेरी बचत"
+    override val investTitle = "मेरा निवेश"
+    override val month = "महीना"
+    override val report = "रिपोर्ट"
+    override val setPocket = "पॉकेट की रकम तय करें"
+    override val editPocket = "पॉकेट की रकम बदलें"
+    override val pocketAmount = "इस महीने की पॉकेट रकम"
+    override val pocket = "पॉकेट"
+    override val spent = "खर्च"
+    override val leftToSpend = "पॉकेट में बाकी"
+    override val overspent = "पॉकेट से ज़्यादा खर्च"
+    override val expensesTapEdit = "खर्च · बदलने के लिए टैप करें"
+    override val editExpense = "खर्च बदलें"
+    override val noPocketExpenses = "इस महीने कोई खर्च नहीं."
+    override val byMonth = "महीने के हिसाब से · खोलने के लिए टैप करें"
+    override val noReport = "इस साल अभी कुछ नहीं."
+    override val totalSaved = "कुल बचत"
+    override val newLabel = "नया लेबल"
+    override val editLabel = "लेबल बदलें"
+    override val labelName = "लेबल का नाम"
+    override val normal = "सामान्य"
+    override val auto = "ऑटो"
+    override val normalDesc = "तारीख, नोट और रकम के साथ हर बचत आप खुद जोड़ते हैं."
+    override val autoDesc = "हर बार वही रकम अपने आप आती है. आपको बस बताना है कि बचत की या नहीं."
+    override val startDate = "शुरुआत"
+    override val noLabels = "अभी कोई बचत नहीं. “नया लेबल” टैप करें."
+    override val addSaving = "बचत जोड़ें"
+    override val editSaving = "बचत बदलें"
+    override val noSavings = "यहाँ अभी कोई बचत नहीं."
+    override val saved = "बचत की"
+    override val notSaved = "अभी बचत नहीं की"
+    override val deleteLabelBody = "यह लेबल और उसकी सारी बचत हट जाएगी."
+    override val totalInvested = "कुल निवेश"
+    override val invested = "निवेश किया"
+    override val toInvest = "बाकी"
+    override val remaining = "बाकी रकम"
+    override val target = "लक्ष्य"
+    override val addPlan = "प्लान जोड़ें"
+    override val choosePlan = "प्लान चुनें"
+    override val startPlan = "प्लान शुरू करें"
+    override val planNameLabel = "इस प्लान का नाम"
+    override val noPlans = "अभी कोई प्लान नहीं. “प्लान जोड़ें” टैप करें."
+    override val planDone = "प्लान पूरा. हर रकम का निवेश हो गया 🎉"
+    override val noneInvested = "अभी कोई निवेश नहीं. पहले टैब में रकम टैप करें."
+    override val deletePlanBody = "यह प्लान और उसके निवेश का सारा रिकॉर्ड हट जाएगा. यह वापस नहीं आएगा."
+    override val everyNames = listOf("रोज़", "हर हफ़्ते", "हर महीने")
+    override fun spendMost(name: String, percent: Int) = "आप सबसे ज़्यादा खर्च करते हैं: $name, $percent%"
+    override fun notSavedCount(n: Int) = "$n बचत बाकी"
+    override fun nextOn(date: String) = "अगली तारीख $date"
+    override fun investAsk(a: String) = "$a का निवेश किया?"
+    override fun investBody(time: String) = "यह $time के साथ हरा होगा, कुल में जुड़ेगा और “निवेश किया” टैब में जाएगा."
+    override fun uninvestAsk(a: String) = "$a को निवेश से हटाएँ?"
+    override fun uninvestBody(time: String) = "आपने $time को निवेश किया था. ठीक है दबाने से कुल से हट जाएगा. रद्द करने से रहेगा."
+    override fun planName(type: PlanType) = when (type) {
+        PlanType.DAILY_365 -> "365 दिन का रोज़ बढ़ता निवेश चैलेंज"
+    }
+    override fun planDesc(type: PlanType) = when (type) {
+        PlanType.DAILY_365 -> "₹1 से ₹365 तक 365 रकम. रोज़ एक रकम निवेश करें, किसी भी क्रम में."
+    }
 }
